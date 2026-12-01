@@ -1088,7 +1088,7 @@
     "settings": [
       {
         "type": "paragraph",
-        "content": "Slim scrolling bar shown above the header on every page."
+        "content": "Slim scrolling bar shown above the header on every page. Messages scroll one after another; leave a message empty to skip it."
       },
       {
         "type": "checkbox",
@@ -1099,14 +1099,38 @@
       {
         "type": "text",
         "id": "pm_notice_text_en",
-        "label": "Text (English)",
+        "label": "Message 1 (English)",
         "default": "Due to peak season, delivery may take up to 3 weeks"
       },
       {
         "type": "text",
         "id": "pm_notice_text_it",
-        "label": "Text (Italian)",
+        "label": "Message 1 (Italian)",
         "default": "A causa dell'alta stagione, la consegna può richiedere fino a 3 settimane"
+      },
+      {
+        "type": "text",
+        "id": "pm_notice_text2_en",
+        "label": "Message 2 (English)",
+        "default": "Free shipping in the EU"
+      },
+      {
+        "type": "text",
+        "id": "pm_notice_text2_it",
+        "label": "Message 2 (Italian)",
+        "default": "Spedizione gratuita in UE"
+      },
+      {
+        "type": "text",
+        "id": "pm_notice_text3_en",
+        "label": "Message 3 (English)",
+        "default": "Free worldwide shipping on orders over €450"
+      },
+      {
+        "type": "text",
+        "id": "pm_notice_text3_it",
+        "label": "Message 3 (Italian)",
+        "default": "Spedizione gratuita in tutto il mondo per ordini superiori a 450 €"
       }
     ]
   },

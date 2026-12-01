@@ -1,24 +1,42 @@
 {%- comment -%}
-  Slim site-wide scrolling notice above the header (e.g. peak-season delivery times).
-  Turn on/off and edit the text in Theme settings > "PM: Shipping notice".
+  Slim site-wide scrolling notice above the header (delivery times, free shipping...).
+  Turn on/off and edit the messages in Theme settings > "PM: Shipping notice".
+  Messages scroll one after another; an empty message is skipped.
 {%- endcomment -%}
 {%- if settings.pm_notice_show -%}
   {%- liquid
     if request.locale.iso_code == 'it'
-      assign pm_notice_text = settings.pm_notice_text_it
+      assign pm_m1 = settings.pm_notice_text_it | escape
+      assign pm_m2 = settings.pm_notice_text2_it | escape
+      assign pm_m3 = settings.pm_notice_text3_it | escape
     else
-      assign pm_notice_text = settings.pm_notice_text_en
+      assign pm_m1 = settings.pm_notice_text_en | escape
+      assign pm_m2 = settings.pm_notice_text2_en | escape
+      assign pm_m3 = settings.pm_notice_text3_en | escape
     endif
+    assign pm_label = ''
+    capture pm_cycle
+      if pm_m1 != blank
+        echo '<span class="pm-notice__item">' | append: pm_m1 | append: '</span>'
+        assign pm_label = pm_label | append: pm_m1 | append: '. '
+      endif
+      if pm_m2 != blank
+        echo '<span class="pm-notice__item">' | append: pm_m2 | append: '</span>'
+        assign pm_label = pm_label | append: pm_m2 | append: '. '
+      endif
+      if pm_m3 != blank
+        echo '<span class="pm-notice__item">' | append: pm_m3 | append: '</span>'
+        assign pm_label = pm_label | append: pm_m3
+      endif
+    endcapture
   -%}
-  {%- if pm_notice_text != blank -%}
+  {%- if pm_label != blank -%}
     {%- capture pm_notice_group -%}
       <div class="pm-notice__group">
-        {%- for i in (1..6) -%}
-          <span class="pm-notice__item">{{ pm_notice_text | escape }}</span>
-        {%- endfor -%}
+        {%- for i in (1..2) -%}{{ pm_cycle }}{%- endfor -%}
       </div>
     {%- endcapture -%}
-    <div class="pm-notice" role="note" aria-label="{{ pm_notice_text | escape }}">
+    <div class="pm-notice" role="note" aria-label="{{ pm_label | strip | escape }}">
       <div class="pm-notice__track">
         {{ pm_notice_group }}
         {{ pm_notice_group | replace: 'class="pm-notice__group"', 'class="pm-notice__group" aria-hidden="true"' }}
