@@ -1088,7 +1088,7 @@
     "settings": [
       {
         "type": "paragraph",
-        "content": "Slim bar shown above the header on every page."
+        "content": "Slim scrolling bar shown above the header on every page."
       },
       {
         "type": "checkbox",
@@ -1100,13 +1100,13 @@
         "type": "text",
         "id": "pm_notice_text_en",
         "label": "Text (English)",
-        "default": "Due to peak season, shipping takes up to 3 weeks."
+        "default": "Due to peak season, delivery may take up to 3 weeks"
       },
       {
         "type": "text",
         "id": "pm_notice_text_it",
         "label": "Text (Italian)",
-        "default": "A causa dell'alta stagione, la spedizione richiede fino a 3 settimane."
+        "default": "A causa dell'alta stagione, la consegna può richiedere fino a 3 settimane"
       }
     ]
   },

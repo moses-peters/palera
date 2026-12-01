@@ -13624,29 +13624,54 @@ body .transcy-switcher-container.transcy-switcher-position__floating.transcy-swi
   text-underline-offset: 3px;
 }
 
-/* PM: slim shipping notice above header (snippets/pm-shipping-notice.liquid) */
+/* PM: slim scrolling shipping notice above header (snippets/pm-shipping-notice.liquid) */
 .pm-notice {
   background: #0f0f0f;
   color: #fff;
-  text-align: center;
-  padding: 7px 16px;
-  min-height: 30px;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  height: 30px;
+  overflow: hidden;
   position: relative;
   z-index: 7;
 }
-.pm-notice__text {
-  margin: 0;
+.pm-notice__track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: pm-notice-scroll 45s linear infinite;
+}
+.pm-notice:hover .pm-notice__track { animation-play-state: paused; }
+.pm-notice__group { display: flex; flex-shrink: 0; height: 100%; align-items: center; }
+.pm-notice__item {
+  white-space: nowrap;
+  padding: 0 40px;
+  position: relative;
   font-family: var(--pm-font-sans, var(--typeBasePrimary), sans-serif);
   font-size: 11px;
-  line-height: 1.4;
+  line-height: 1;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+.pm-notice__item::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .6;
+}
+@keyframes pm-notice-scroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
 @media only screen and (min-width: 769px) {
-  .pm-notice { padding: 8px 20px; min-height: 32px; }
-  .pm-notice__text { font-size: 12px; letter-spacing: 0.1em; }
+  .pm-notice { height: 32px; }
+  .pm-notice__item { font-size: 12px; letter-spacing: 0.1em; padding: 0 60px; }
+  .pm-notice__track { animation-duration: 60s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pm-notice__track { animation: none; }
 }

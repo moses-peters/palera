@@ -10,8 +10,8 @@
 {
   "current": {
     "pm_notice_show": true,
-    "pm_notice_text_en": "Due to peak season, shipping takes up to 3 weeks.",
-    "pm_notice_text_it": "A causa dell'alta stagione, la spedizione richiede fino a 3 settimane.",
+    "pm_notice_text_en": "Due to peak season, delivery may take up to 3 weeks",
+    "pm_notice_text_it": "A causa dell'alta stagione, la consegna può richiedere fino a 3 settimane",
     "color_body_bg": "#ffffff",
     "color_body_text": "#000000",
     "color_price": "#1c1d1d",

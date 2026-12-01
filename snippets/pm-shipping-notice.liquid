@@ -1,5 +1,5 @@
 {%- comment -%}
-  Slim site-wide notice above the header (e.g. peak-season shipping times).
+  Slim site-wide scrolling notice above the header (e.g. peak-season delivery times).
   Turn on/off and edit the text in Theme settings > "PM: Shipping notice".
 {%- endcomment -%}
 {%- if settings.pm_notice_show -%}
@@ -11,8 +11,18 @@
     endif
   -%}
   {%- if pm_notice_text != blank -%}
-    <div class="pm-notice" role="note">
-      <p class="pm-notice__text">{{ pm_notice_text | escape }}</p>
+    {%- capture pm_notice_group -%}
+      <div class="pm-notice__group">
+        {%- for i in (1..6) -%}
+          <span class="pm-notice__item">{{ pm_notice_text | escape }}</span>
+        {%- endfor -%}
+      </div>
+    {%- endcapture -%}
+    <div class="pm-notice" role="note" aria-label="{{ pm_notice_text | escape }}">
+      <div class="pm-notice__track">
+        {{ pm_notice_group }}
+        {{ pm_notice_group | replace: 'class="pm-notice__group"', 'class="pm-notice__group" aria-hidden="true"' }}
+      </div>
     </div>
   {%- endif -%}
 {%- endif -%}
