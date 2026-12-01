@@ -13643,25 +13643,12 @@ body .transcy-switcher-container.transcy-switcher-position__floating.transcy-swi
 .pm-notice__group { display: flex; flex-shrink: 0; height: 100%; align-items: center; }
 .pm-notice__item {
   white-space: nowrap;
-  padding: 0 40px;
-  position: relative;
+  padding: 0 80px;
   font-family: var(--pm-font-sans, var(--typeBasePrimary), sans-serif);
   font-size: 8.8px;
   line-height: 1;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-.pm-notice__item::after {
-  content: "";
-  position: absolute;
-  right: -2px;
-  top: 50%;
-  width: 4px;
-  height: 4px;
-  margin-top: -2px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: .6;
 }
 @keyframes pm-notice-scroll {
   from { transform: translate3d(0, 0, 0); }
@@ -13669,7 +13656,7 @@ body .transcy-switcher-container.transcy-switcher-position__floating.transcy-swi
 }
 @media only screen and (min-width: 769px) {
   .pm-notice { height: 32px; }
-  .pm-notice__item { font-size: 9.6px; letter-spacing: 0.1em; padding: 0 60px; }
+  .pm-notice__item { font-size: 9.6px; letter-spacing: 0.1em; padding: 0 120px; }
   .pm-notice__track { animation-duration: 60s; }
 }
 @media (prefers-reduced-motion: reduce) {
