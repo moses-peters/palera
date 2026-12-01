@@ -1084,6 +1084,33 @@
     ]
   },
   {
+    "name": "PM: Shipping notice",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Slim bar shown above the header on every page."
+      },
+      {
+        "type": "checkbox",
+        "id": "pm_notice_show",
+        "label": "Show notice",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "pm_notice_text_en",
+        "label": "Text (English)",
+        "default": "Due to peak season, shipping takes up to 3 weeks."
+      },
+      {
+        "type": "text",
+        "id": "pm_notice_text_it",
+        "label": "Text (Italian)",
+        "default": "A causa dell'alta stagione, la spedizione richiede fino a 3 settimane."
+      }
+    ]
+  },
+  {
     "name": "Klaviyo",
     "settings": [
       {

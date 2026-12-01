@@ -13623,3 +13623,30 @@ body .transcy-switcher-container.transcy-switcher-position__floating.transcy-swi
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* PM: slim shipping notice above header (snippets/pm-shipping-notice.liquid) */
+.pm-notice {
+  background: #0f0f0f;
+  color: #fff;
+  text-align: center;
+  padding: 7px 16px;
+  min-height: 30px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 7;
+}
+.pm-notice__text {
+  margin: 0;
+  font-family: var(--pm-font-sans, var(--typeBasePrimary), sans-serif);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+@media only screen and (min-width: 769px) {
+  .pm-notice { padding: 8px 20px; min-height: 32px; }
+  .pm-notice__text { font-size: 12px; letter-spacing: 0.1em; }
+}

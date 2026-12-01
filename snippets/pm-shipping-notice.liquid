@@ -1,0 +1,18 @@
+{%- comment -%}
+  Slim site-wide notice above the header (e.g. peak-season shipping times).
+  Turn on/off and edit the text in Theme settings > "PM: Shipping notice".
+{%- endcomment -%}
+{%- if settings.pm_notice_show -%}
+  {%- liquid
+    if request.locale.iso_code == 'it'
+      assign pm_notice_text = settings.pm_notice_text_it
+    else
+      assign pm_notice_text = settings.pm_notice_text_en
+    endif
+  -%}
+  {%- if pm_notice_text != blank -%}
+    <div class="pm-notice" role="note">
+      <p class="pm-notice__text">{{ pm_notice_text | escape }}</p>
+    </div>
+  {%- endif -%}
+{%- endif -%}
