@@ -60,12 +60,24 @@
                       whatever its handle is in each language.
                     {%- endcomment -%}
                     {%- if block.settings.menu == 'contact-us' -%}
+                      {%- assign pm_stylist_url = nil -%}
                       {%- for p in pages -%}
                         {%- if p[1].template_suffix == 'stylist' -%}
-                          <li><a href="{{ p[1].url }}">{{ 'pm.consult.footer_link' | t }}</a></li>
+                          {%- assign pm_stylist_url = p[1].url -%}
                           {%- break -%}
                         {%- endif -%}
                       {%- endfor -%}
+                      {%- comment -%}
+                        Fallback: a page with handle "talk-to-a-stylist" that isn't
+                        set to the stylist template yet (Shopify admin only lists
+                        the live theme's templates) is opened with ?view=stylist.
+                      {%- endcomment -%}
+                      {%- if pm_stylist_url == nil and pages['talk-to-a-stylist'].id -%}
+                        {%- assign pm_stylist_url = pages['talk-to-a-stylist'].url | append: '?view=stylist' -%}
+                      {%- endif -%}
+                      {%- if pm_stylist_url -%}
+                        <li><a href="{{ pm_stylist_url }}">{{ 'pm.consult.footer_link' | t }}</a></li>
+                      {%- endif -%}
                     {%- endif -%}
                   </ul>
                 </div>
