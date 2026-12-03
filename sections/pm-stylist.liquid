@@ -9,7 +9,9 @@
 {{ 'pm-policy.css' | asset_url | stylesheet_tag }}
 
 <div class="pm-policy pm-stylist">
-  <h1 class="pm-policy-title">{{ section.settings.title | default: page.title | default: 'pm.consult.page_title' | t }}</h1>
+  {%- assign pm_stylist_title = section.settings.title | default: page.title -%}
+  {%- if pm_stylist_title == blank -%}{%- assign pm_stylist_title = 'pm.consult.page_title' | t -%}{%- endif -%}
+  <h1 class="pm-policy-title">{{ pm_stylist_title }}</h1>
 
   <div class="pm-policy-body rte">
     {%- if section.settings.text != blank -%}
