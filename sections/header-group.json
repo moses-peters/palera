@@ -37,6 +37,8 @@
       "settings": {
         "main_menu_link_list": "main-menu",
         "about_us_url": "",
+        "aw27_url": "",
+        "press_url": "",
         "hover_menu": true,
         "mega_menu_images": false,
         "main_menu_alignment": "center",
@@ -47,7 +49,16 @@
         "toolbar_social": false,
         "show_locale_selector": false,
         "show_currency_selector": false,
-        "show_currency_flags": false
+        "show_currency_flags": false,
+        "mobile_shop_clutches_image": "shopify://shop_images/Clutch-Edge-Short-Transparent-White-Gold_c7546c76-dd8c-458b-a597-a57a32b12a3e.jpg",
+        "mobile_shop_accessories_image": "shopify://shop_images/Micro-Bag-Azure-Gold_1.jpg",
+        "mobile_shop_pouches_image": "shopify://shop_images/Crystal-Pouch-Champagne_5e14a3e4-e732-4eca-9b3a-1cdf64ff77a2.jpg",
+        "mobile_shop_wallets_image": "shopify://shop_images/Crystal-Wallet-Gamboge-Multicolor-Gold_d2d24807-9162-4c60-97ad-661ce1d8bb44.jpg",
+        "mobile_shop_maxi_roma_image": "shopify://shop_images/Diamond-Maxi-Roma-Lock-Silver-Blue-Silver_7f40c2fe-e39e-4441-86c0-04e15d432113.jpg",
+        "mobile_shop_mini_milano_image": "shopify://shop_images/Mini-Milano-N2-Rare-Pink-Gold_3360aed9-e145-4a9c-95cb-d4f2063087fa.jpg",
+        "mobile_shop_mini_roma_image": "shopify://shop_images/Diamond-Mini-Roma-Black-Multicolor.jpg",
+        "mobile_shop_santorini_image": "shopify://shop_images/Santorini-Red-Gold_ede512f0-1835-401e-9a32-3ce9f8359813.jpg",
+        "mobile_shop_wood_net_hobo_image": "shopify://shop_images/Wood-Net-Hobo----Light-Brown.jpg"
       }
     },
     "rich_text_78RWDt": {
