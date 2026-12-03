@@ -479,7 +479,10 @@
       "error_phone": "Please enter a valid phone number",
       "error_consent": "Please tick the box to continue",
       "thanks_title": "Thank you",
-      "thanks_text": "One of our stylists will be in touch with you shortly."
+      "thanks_text": "One of our stylists will be in touch with you shortly.",
+      "footer_link": "Talk to a stylist",
+      "page_title": "Talk to a stylist",
+      "page_intro": "Not sure which bag, color or hardware is right for you? Leave your details below and one of our stylists will contact you personally to help you choose, at no cost."
     }
   }
 }

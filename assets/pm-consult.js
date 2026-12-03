@@ -9,6 +9,61 @@
    switches do not count as color switches. Only listens to theme.js's
    "variant:change" event, it never touches the variant picker itself. */
 (function () {
+  var KEY_SUBMITTED = 'pm_consult_submitted';
+
+  /* Shared by the pop-up form and the "Talk to a stylist" page form. */
+  function validate(form, scope) {
+    var email = form.elements.email.value.trim();
+    var phone = form.elements.phone.value.trim();
+    var consent = form.elements.consent.checked;
+    var errors = {
+      email: !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email),
+      phone: phone.replace(/[^\d]/g, '').length < 6,
+      consent: !consent
+    };
+    var ok = true;
+    Object.keys(errors).forEach(function (k) {
+      var el = scope.querySelector('[data-pm-consult-error="' + k + '"]');
+      if (el) el.hidden = !errors[k];
+      if (errors[k]) ok = false;
+    });
+    return ok ? { email: email, phone: phone, consent: consent } : null;
+  }
+
+  /* Not connected to Klaviyo yet: nothing is sent anywhere. Hook the list
+     subscription in here (or listen for this event) when it's time. */
+  function submitted(data, scope, extra) {
+    var text = scope.querySelector('[data-pm-consult-consent-text]');
+    var detail = {
+      email: data.email,
+      phone: data.phone,
+      consent: data.consent,
+      /* GDPR proof of consent: exact wording shown and when it was given */
+      consentText: text ? text.textContent : '',
+      consentAt: new Date().toISOString(),
+      locale: document.documentElement.lang || null
+    };
+    Object.keys(extra || {}).forEach(function (k) { detail[k] = extra[k]; });
+    document.dispatchEvent(new CustomEvent('pm:consult:submit', { detail: detail }));
+    try { window.localStorage.setItem(KEY_SUBMITTED, String(Date.now())); } catch (e) {}
+  }
+
+  /* "Talk to a stylist" page (sections/pm-stylist.liquid) */
+  var pageForm = document.querySelector('[data-pm-stylist-form]');
+  if (pageForm) {
+    var pageScope = pageForm.closest('.pm-stylist') || document;
+    pageForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var data = validate(pageForm, pageScope);
+      if (!data) return;
+      submitted(data, pageScope, { reason: 'page', product: null });
+      pageForm.hidden = true;
+      var thanks = pageScope.querySelector('[data-pm-stylist-thanks]');
+      if (thanks) thanks.hidden = false;
+    });
+    return; /* no pop-up on the stylist page itself */
+  }
+
   var root = document.querySelector('[data-pm-consult]');
   if (!root) return;
   var backdrop = document.querySelector('[data-pm-consult-backdrop]');
@@ -23,7 +78,6 @@
   var METALS = ['gold', 'silver', 'oro', 'argento', 'rose gold', 'oro rosa', 'gunmetal', 'canna di fucile', 'bronze', 'bronzo', 'black', 'nero'];
 
   var STORE = 'pm_consult_visit';
-  var KEY_SUBMITTED = 'pm_consult_submitted';
   var visit = {};
   function load() {
     try { visit = JSON.parse(window.sessionStorage.getItem(STORE) || '{}') || {}; } catch (e) { visit = {}; }
@@ -124,39 +178,13 @@
   var form = root.querySelector('form');
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var email = form.elements.email.value.trim();
-    var phone = form.elements.phone.value.trim();
-    var consent = form.elements.consent.checked;
-    var errors = {
-      email: !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email),
-      phone: phone.replace(/[^\d]/g, '').length < 6,
-      consent: !consent
-    };
-    var ok = true;
-    Object.keys(errors).forEach(function (k) {
-      var el = root.querySelector('[data-pm-consult-error="' + k + '"]');
-      if (el) el.hidden = !errors[k];
-      if (errors[k]) ok = false;
+    var data = validate(form, root);
+    if (!data) return;
+    submitted(data, root, {
+      reason: root.getAttribute('data-reason'),
+      product: root.getAttribute('data-product-title') || null,
+      listId: root.getAttribute('data-klaviyo-list-id') || null
     });
-    if (!ok) return;
-
-    /* Not connected to Klaviyo yet: nothing is sent anywhere. Hook the list
-       subscription in here (or listen for this event) when it's time. */
-    document.dispatchEvent(new CustomEvent('pm:consult:submit', {
-      detail: {
-        email: email,
-        phone: phone,
-        consent: consent,
-        /* GDPR proof of consent: exact wording shown and when it was given */
-        consentText: (root.querySelector('[data-pm-consult-consent-text]') || {}).textContent || '',
-        consentAt: new Date().toISOString(),
-        reason: root.getAttribute('data-reason'),
-        product: root.getAttribute('data-product-title') || null,
-        locale: root.getAttribute('data-locale'),
-        listId: root.getAttribute('data-klaviyo-list-id') || null
-      }
-    }));
-    try { window.localStorage.setItem(KEY_SUBMITTED, String(Date.now())); } catch (e) {}
     step('thanks');
     window.setTimeout(hide, 5000);
   });

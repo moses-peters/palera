@@ -2760,7 +2760,10 @@
       "error_phone": "Inserisci un numero di telefono valido",
       "error_consent": "Spunta la casella per continuare",
       "thanks_title": "Grazie",
-      "thanks_text": "Uno dei nostri stylist ti contatterà a breve."
+      "thanks_text": "Uno dei nostri stylist ti contatterà a breve.",
+      "footer_link": "Parla con uno stylist",
+      "page_title": "Parla con uno stylist",
+      "page_intro": "Non sai quale borsa, colore o finitura scegliere? Lascia i tuoi dati qui sotto e uno dei nostri stylist ti contatterà personalmente per aiutarti nella scelta, senza alcun costo."
     }
   }
 }

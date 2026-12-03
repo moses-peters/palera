@@ -53,6 +53,20 @@
                     {%- if block.settings.menu == 'client-service' -%}
                       <li><a href="{{ pages['press'].url | default: '/pages/press' }}">Press</a></li>
                     {%- endif -%}
+                    {%- comment -%}
+                      "Talk to a stylist" sits at the end of the Get in touch
+                      (contact-us) column. It links to whichever page uses the
+                      "stylist" template, so it only shows once that page exists,
+                      whatever its handle is in each language.
+                    {%- endcomment -%}
+                    {%- if block.settings.menu == 'contact-us' -%}
+                      {%- for p in pages -%}
+                        {%- if p[1].template_suffix == 'stylist' -%}
+                          <li><a href="{{ p[1].url }}">{{ 'pm.consult.footer_link' | t }}</a></li>
+                          {%- break -%}
+                        {%- endif -%}
+                      {%- endfor -%}
+                    {%- endif -%}
                   </ul>
                 </div>
               {%- endif -%}
