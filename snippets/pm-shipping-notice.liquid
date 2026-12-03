@@ -36,7 +36,7 @@
         {%- for i in (1..2) -%}{{ pm_cycle }}{%- endfor -%}
       </div>
     {%- endcapture -%}
-    <div class="pm-notice" role="note" aria-label="{{ pm_label | strip }}">
+    <div class="pm-notice" role="note" aria-label="{{ pm_label | strip | escape }}">
       <div class="pm-notice__track">
         {{ pm_notice_group }}
         {{ pm_notice_group | replace: 'class="pm-notice__group"', 'class="pm-notice__group" aria-hidden="true"' }}

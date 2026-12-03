@@ -9,13 +9,6 @@
  */
 {
   "current": {
-    "pm_notice_show": true,
-    "pm_notice_text_en": "Due to peak season, delivery may take up to 3 weeks",
-    "pm_notice_text_it": "A causa dell'alta stagione, la consegna può richiedere fino a 3 settimane",
-    "pm_notice_text2_en": "Free shipping in the EU",
-    "pm_notice_text2_it": "Spedizione gratuita in UE",
-    "pm_notice_text3_en": "Free worldwide shipping on orders over €450",
-    "pm_notice_text3_it": "Spedizione gratuita in tutto il mondo per ordini superiori a 450 €",
     "color_body_bg": "#ffffff",
     "color_body_text": "#000000",
     "color_price": "#1c1d1d",
@@ -90,6 +83,13 @@
     "favicon": "shopify://shop_images/Palera_Milano_Favicon_logo.png",
     "search_enable": true,
     "show_breadcrumbs": false,
+    "pm_notice_show": true,
+    "pm_notice_text_en": "Due to peak season, delivery may take up to 3 weeks",
+    "pm_notice_text_it": "A causa dell'alta stagione, la consegna può richiedere fino a 3 settimane",
+    "pm_notice_text2_en": "Free shipping in the EU",
+    "pm_notice_text2_it": "Spedizione gratuita in UE",
+    "pm_notice_text3_en": "Free worldwide shipping on orders over €450",
+    "pm_notice_text3_it": "Spedizione gratuita in tutto il mondo per ordini superiori a 450 €",
     "checkout_logo_position": "left",
     "checkout_logo_size": "small",
     "checkout_body_background_color": "#ffffff",
@@ -138,43 +138,6 @@
           "display_delay": 5
         }
       },
-      "3963213073043125682": {
-        "type": "shopify://apps/g-translate-shop-translator/blocks/globe/408a74ac-f92d-43cf-a1b1-a044341e66bd",
-        "disabled": true,
-        "settings": {
-          "horizontal_position": "right",
-          "vertical_position": "top",
-          "native_language_names": true,
-          "flag_size": "32",
-          "globe_size": "60",
-          "globe_color": "#66aaff",
-          "wrapper_selector": "",
-          "custom_css": ""
-        }
-      },
-      "11354984448963461329": {
-        "type": "shopify://apps/g-translate-shop-translator/blocks/dropdown_with_flags/408a74ac-f92d-43cf-a1b1-a044341e66bd",
-        "disabled": true,
-        "settings": {
-          "horizontal_position": "left",
-          "vertical_position": "bottom",
-          "open_direction": "bottom",
-          "native_language_names": true,
-          "flag_size": "24",
-          "flag_style": "2d",
-          "switcher_text_color": "#666666",
-          "switcher_arrow_color": "#ffffff",
-          "switcher_border_color": "#cccccc",
-          "switcher_background_color": "#ffffff",
-          "switcher_background_shadow_color": "#efefef",
-          "switcher_background_hover_color": "#ffffff",
-          "dropdown_text_color": "#000000",
-          "dropdown_hover_color": "#ffffff",
-          "dropdown_background_color": "#eeeeee",
-          "wrapper_selector": ".site-nav__icons, .drawer__scrollable",
-          "custom_css": "@media only screen and (min-width: 600px) {\n.site-nav__icons {\ndisplay:flex!important;\nalign-items: center!important;\n}\n.gt_switcher {\norder:-1!important;\n}\n}\n\n.gt_option {\nposition:absolute!important;\nwidth:44px!important;\n}\n\n.gt_switcher .gt_selected a {\nborder:unset!important;\nfont-size:0px!important;\n}\n\n.gt_switcher .gt_selected {\nbackground:unset!important;\n}\n\n.gt_switcher {\nwidth:60px!important;\n}\n\n.gt_switcher .gt_selected a:hover {\nbackground:unset!important;\n}\n\n.gt_switcher a {\nfont-size:0px!important;\n}\n\n@media only screen and (max-width: 600px) {\n.site-nav__icons .gt_switcher {\ndisplay:none!important;\n}\n}"
-        }
-      },
       "1366455014531238847": {
         "type": "shopify://apps/wishlist-hero/blocks/customize-style-block/a9a5079b-59e8-47cb-b659-ecf1c60b9b72",
         "disabled": true,
@@ -200,18 +163,6 @@
           "disableAutomaticButtonAddition": false,
           "enableCustomLoginUrl": false,
           "customLoginUrl": "/account/login"
-        }
-      },
-      "10008203421340698720": {
-        "type": "shopify://apps/g-translate-shop-translator/blocks/dropdown/408a74ac-f92d-43cf-a1b1-a044341e66bd",
-        "disabled": true,
-        "settings": {
-          "horizontal_position": "left",
-          "vertical_position": "bottom",
-          "select_language_label": "Select Language",
-          "native_language_names": true,
-          "wrapper_selector": ".site-nav__icons, .drawer__scrollable, #Footer-footer2 .footer__collapsible, .site-footer .grid",
-          "custom_css": "@media only screen and (min-width: 600px) {\n.site-nav__icons {\ndisplay:flex!important;\nalign-items: center!important;\n}\n.gt_selector {\norder:-1!important;\nwidth:100px!important;\nheight:30px!important;\n}\n}\n\n.gt_selector {\ncolor:white!important;\nborder:unset!important;\n}\n\n.site-header--stuck .gt_selector {\ncolor:black!important;\n}\n\n.drawer__scrollable .gt_selector {\ncolor:black!important;\nwidth:100px!important;\n}\n\n.footer__collapsible .gt_selector {\ncolor:black!important;\nfont-size: 12px;\nfont-family: Helvetica, Arial, serif;\n}\n\n@media only screen and (max-width: 600px) {\n.site-nav__icons .gt_selector {\ndisplay:none!important;\n}\n}\n\n.site-footer .grid .gt_selector {\ncolor:black!important;\nmargin-left:45px!important;\nwidth:100px!important;\nfont-size:12px!important;\n}"
         }
       }
     }
