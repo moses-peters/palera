@@ -209,9 +209,45 @@
           {%- if break_spacing < 1 -%}{%- assign break_spacing = 1 -%}{%- endif -%}
         {%- endif -%}
 
+        {%- comment -%}
+          Color order: a collection can list chosen variants in its
+          "Color order" metafield (custom.color_order, a list of product
+          variant references). Those colors come first, in that order,
+          mixed across products (pass 1); every other color then follows
+          in the collection's normal sort (pass 2). Each color tile is
+          keyed "|product id:color|" so a color shown in pass 1 is
+          skipped in pass 2. Collections without the metafield only run
+          pass 2, which is exactly the old single loop.
+        {%- endcomment -%}
+        {%- assign pm_order_variants = collection.metafields.custom.color_order.value -%}
+        {%- assign pm_collection_ids = '|' -%}
+        {%- if pm_order_variants != blank -%}
+          {%- for p in collection.products -%}
+            {%- assign pm_collection_ids = pm_collection_ids | append: p.id | append: '|' -%}
+          {%- endfor -%}
+        {%- endif -%}
+        {%- assign pm_shown_keys = '|' -%}
+
         {%- assign scoped_break_index = -1 -%}
         {%- assign tile_index = 0 -%}
-        {%- for product in collection.products -%}
+        {%- for pm_pass in (1..2) -%}
+        {%- if pm_pass == 1 -%}
+          {%- if pm_order_variants == blank -%}{%- continue -%}{%- endif -%}
+          {%- assign pm_loop_items = pm_order_variants -%}
+        {%- else -%}
+          {%- assign pm_loop_items = collection.products -%}
+        {%- endif -%}
+        {%- for pm_item in pm_loop_items -%}
+          {%- if pm_pass == 1 -%}
+            {%- assign pm_order_variant = pm_item -%}
+            {%- assign product = pm_item.product -%}
+            {%- if product == blank -%}{%- continue -%}{%- endif -%}
+            {%- assign pm_id_needle = '|' | append: product.id | append: '|' -%}
+            {%- unless pm_collection_ids contains pm_id_needle -%}{%- continue -%}{%- endunless -%}
+          {%- else -%}
+            {%- assign pm_order_variant = nil -%}
+            {%- assign product = pm_item -%}
+          {%- endif -%}
           {%- comment -%}
             No real per-family Collection exists to filter against, so
             sort each product into one of the 9 real families by matching
@@ -255,8 +291,16 @@
           {%- else -%}
             {%- assign color_values = 'x' | split: ',' -%}
           {%- endif -%}
+          {%- comment -%} Pass 1 shows only the chosen variant's own color. {%- endcomment -%}
+          {%- if pm_order_variant and color_option -%}
+            {%- assign pm_order_color = pm_order_variant[color_option_key] -%}
+            {%- assign color_values = pm_order_color | split: '|~|' -%}
+          {%- endif -%}
 
           {%- for color_value in color_values -%}
+            {%- assign pm_tile_key = '|' | append: product.id | append: ':' | append: color_value | append: '|' -%}
+            {%- if pm_shown_keys contains pm_tile_key -%}{%- continue -%}{%- endif -%}
+            {%- if pm_order_variant -%}{%- assign pm_shown_keys = pm_shown_keys | append: pm_tile_key -%}{%- endif -%}
             {%- assign tile_index = tile_index | plus: 1 -%}
             {%- comment -%}
               tile_name is the product title with any " — Color" suffix
@@ -272,11 +316,13 @@
             {%- assign tile_name = product.title | split: ' — ' | first -%}
             {%- if color_option -%}
               {%- assign tile_variant = product.variants | where: color_option_key, color_value | first -%}
+              {%- if pm_order_variant -%}{%- assign tile_variant = pm_order_variant -%}{%- endif -%}
               {%- assign tile_price_varies = false -%}
               {%- assign tile_color_name = color_value -%}
             {%- else -%}
               {%- assign tile_variant = product.selected_or_first_available_variant -%}
               {%- assign tile_price_varies = product.price_varies -%}
+              {%- if pm_order_variant -%}{%- assign tile_variant = pm_order_variant -%}{%- assign tile_price_varies = false -%}{%- endif -%}
               {%- assign tile_color_name = '' -%}
               {%- if product.title contains ' — ' -%}
                 {%- assign tile_color_name = product.title | split: ' — ' | last -%}
@@ -492,6 +538,7 @@
             {%- endif -%}
           {%- endunless -%}
           {%- endfor -%}
+        {%- endfor -%}
         {%- endfor -%}
 
         {%- unless current_scope == 'aw27' -%}
