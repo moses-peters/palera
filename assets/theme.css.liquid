@@ -13809,3 +13809,101 @@ body .transcy-switcher-container.transcy-switcher-position__floating.transcy-swi
   .pm-bf-gate-input, .pm-bf-gate-input--code { flex-basis: 100%; max-width: none; }
   .pm-bf-gate-btn { flex-basis: 100%; }
 }
+
+/* ---------- Free consultation pop-up (snippets/pm-consult-popup.liquid) ---------- */
+.pm-consult {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 29;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  padding: 26px 24px 22px;
+  background: #fff;
+  color: #000;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  text-align: left;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.pm-consult, .pm-consult * { box-sizing: border-box; }
+.pm-consult[hidden] { display: none; }
+.pm-consult.is-visible { opacity: 1; transform: none; }
+.pm-consult__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.pm-consult__title {
+  margin: 0 28px 8px 0;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+.pm-consult__text { margin: 0 0 16px; font-size: 13px; line-height: 1.55; color: #444; }
+.pm-consult__btn {
+  display: block;
+  width: 100%;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid #000;
+  border-radius: 0;
+  background: #000;
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.pm-consult__btn:hover { background: #fff; color: #000; }
+.pm-consult__input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0 0 10px;
+  padding: 0 14px;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  border-radius: 0;
+  background: #fff;
+  font: inherit;
+  font-size: 16px; /* 16px stops iPhone zooming in on focus */
+}
+.pm-consult__input:focus { outline: none; border-color: #000; }
+.pm-consult__consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 4px 0 14px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #444;
+  cursor: pointer;
+}
+.pm-consult__consent input { flex: none; width: 15px; height: 15px; margin: 2px 0 0; accent-color: #000; }
+.pm-consult__error { margin: -4px 0 10px; font-size: 12px; color: #c8102e; }
+@media (max-width: 768px) {
+  .pm-consult {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    width: auto;
+    max-width: none;
+    padding: 22px 18px 18px;
+  }
+}

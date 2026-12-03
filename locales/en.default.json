@@ -462,6 +462,24 @@
       "time_10_days": "taking about 10 days",
       "time_3_weeks": "taking about 3 weeks",
       "shipping": "Complimentary Shipping on Orders Over €450"
+    },
+    "consult": {
+      "close": "Close",
+      "title_models": "Difficult time choosing between models?",
+      "title_colors": "Difficult time choosing between colors?",
+      "text": "Click below to receive a free consultation.",
+      "button": "Get a free consultation",
+      "form_title": "Your free consultation",
+      "form_text": "Leave your details and our team will contact you privately to help you choose.",
+      "email_placeholder": "Email address",
+      "phone_placeholder": "Phone number",
+      "consent": "I agree to receive private communication from Palera Milano by email and phone.",
+      "submit": "Send",
+      "error_email": "Please enter a valid email",
+      "error_phone": "Please enter a valid phone number",
+      "error_consent": "Please tick the box to continue",
+      "thanks_title": "Thank you",
+      "thanks_text": "Our team will be in touch with you shortly."
     }
   }
 }

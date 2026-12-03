@@ -1,0 +1,141 @@
+/* Free consultation pop-up (markup: snippets/pm-consult-popup.liquid).
+   Counts, per browser session (sessionStorage):
+     - different product pages opened  -> 3rd one shows the "models" version
+     - color switches on a product page -> 3rd one shows the "colors" version
+   Shows at most once per session; once shown it never comes back in that
+   session, whether it was closed or submitted. Hardware/chain (gold/silver)
+   switches do not count as color switches. Only listens to theme.js's
+   "variant:change" event, it never touches the variant picker itself. */
+(function () {
+  var root = document.querySelector('[data-pm-consult]');
+  if (!root) return;
+
+  var KEY_DONE = 'pm_consult_done';
+  var KEY_PRODUCTS = 'pm_consult_products';
+  var KEY_COLORS = 'pm_consult_colors';
+  var THRESHOLD = 3;
+
+  function get(key) { try { return window.sessionStorage.getItem(key); } catch (e) { return null; } }
+  function set(key, val) { try { window.sessionStorage.setItem(key, val); } catch (e) {} }
+
+  var forced = (window.location.search.match(/[?&]pm-consult=(models|colors)/) || [])[1];
+  var scheduled = false;
+
+  function show(reason) {
+    if (scheduled || (!forced && get(KEY_DONE))) return;
+    scheduled = true;
+    set(KEY_DONE, '1');
+    root.querySelectorAll('[data-pm-consult-reason]').forEach(function (el) {
+      el.hidden = el.getAttribute('data-pm-consult-reason') !== reason;
+    });
+    root.setAttribute('data-reason', reason);
+    window.setTimeout(function () {
+      root.hidden = false;
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { root.classList.add('is-visible'); });
+      });
+    }, reason === 'colors' ? 900 : 2500);
+  }
+
+  function hide() {
+    root.classList.remove('is-visible');
+    window.setTimeout(function () { root.hidden = true; }, 400);
+  }
+
+  function step(name) {
+    root.querySelectorAll('[data-pm-consult-step]').forEach(function (el) {
+      el.hidden = el.getAttribute('data-pm-consult-step') !== name;
+    });
+  }
+
+  root.addEventListener('click', function (e) {
+    if (e.target.closest('[data-pm-consult-close]')) { hide(); return; }
+    if (e.target.closest('[data-pm-consult-open-form]')) {
+      step('form');
+      var email = root.querySelector('input[name="email"]');
+      if (email && window.matchMedia('(min-width: 769px)').matches) email.focus();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && root.classList.contains('is-visible')) hide();
+  });
+
+  var form = root.querySelector('form');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = form.elements.email.value.trim();
+    var phone = form.elements.phone.value.trim();
+    var consent = form.elements.consent.checked;
+    var errors = {
+      email: !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email),
+      phone: phone.replace(/[^\d]/g, '').length < 6,
+      consent: !consent
+    };
+    var ok = true;
+    Object.keys(errors).forEach(function (k) {
+      var el = root.querySelector('[data-pm-consult-error="' + k + '"]');
+      if (el) el.hidden = !errors[k];
+      if (errors[k]) ok = false;
+    });
+    if (!ok) return;
+
+    /* Not connected to Klaviyo yet: nothing is sent anywhere. Hook the list
+       subscription in here (or listen for this event) when it's time. */
+    document.dispatchEvent(new CustomEvent('pm:consult:submit', {
+      detail: {
+        email: email,
+        phone: phone,
+        consent: consent,
+        reason: root.getAttribute('data-reason'),
+        product: root.getAttribute('data-product-title') || null,
+        locale: root.getAttribute('data-locale'),
+        listId: root.getAttribute('data-klaviyo-list-id') || null
+      }
+    }));
+    step('thanks');
+    window.setTimeout(hide, 5000);
+  });
+
+  if (forced) { show(forced); return; }
+  if (get(KEY_DONE)) return;
+
+  /* Product pages opened */
+  var productId = root.getAttribute('data-product-id');
+  if (productId) {
+    var seen = [];
+    try { seen = JSON.parse(get(KEY_PRODUCTS) || '[]') || []; } catch (e) { seen = []; }
+    if (seen.indexOf(productId) === -1) {
+      seen.push(productId);
+      set(KEY_PRODUCTS, JSON.stringify(seen));
+    }
+    if (seen.length >= THRESHOLD) show('models');
+  }
+
+  /* Color switches. A Gold/Silver-only option is the hardware, not a color. */
+  var METALS = ['gold', 'silver', 'oro', 'argento', 'rose gold', 'oro rosa', 'gunmetal', 'canna di fucile', 'bronze', 'bronzo', 'black', 'nero'];
+  function isHardwareGroup(group) {
+    var inputs = group ? group.querySelectorAll('input[type="radio"]') : [];
+    if (!inputs.length) return false;
+    var allMetal = true, hasGoldSilver = false;
+    inputs.forEach(function (input) {
+      var v = (input.value || '').toLowerCase().trim();
+      if (METALS.indexOf(v) === -1) allMetal = false;
+      if (v === 'gold' || v === 'silver' || v === 'oro' || v === 'argento') hasGoldSilver = true;
+    });
+    return allMetal && hasGoldSilver;
+  }
+
+  var lastColor = {};
+  document.addEventListener('variant:change', function (e) {
+    if (get(KEY_DONE)) return;
+    var d = e.detail || {};
+    if (!d.index || d.value == null) return;
+    var group = document.querySelector('.variant-input-wrap[data-index="' + d.index + '"]');
+    if (isHardwareGroup(group)) return;
+    if (lastColor[d.index] === d.value) return;
+    lastColor[d.index] = d.value;
+    var count = (parseInt(get(KEY_COLORS), 10) || 0) + 1;
+    set(KEY_COLORS, String(count));
+    if (count >= THRESHOLD) show('colors');
+  });
+})();

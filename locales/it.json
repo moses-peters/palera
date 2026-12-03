@@ -2743,6 +2743,24 @@
       "time_10_days": "con tempi di realizzazione di circa 10 giorni",
       "time_3_weeks": "con tempi di realizzazione di circa 3 settimane",
       "shipping": "Spedizione gratuita per ordini superiori a €450"
+    },
+    "consult": {
+      "close": "Chiudi",
+      "title_models": "Difficile scegliere tra i modelli?",
+      "title_colors": "Difficile scegliere tra i colori?",
+      "text": "Clicca qui sotto per ricevere una consulenza gratuita.",
+      "button": "Richiedi una consulenza gratuita",
+      "form_title": "La tua consulenza gratuita",
+      "form_text": "Lascia i tuoi dati e il nostro team ti contatterà in privato per aiutarti nella scelta.",
+      "email_placeholder": "Indirizzo email",
+      "phone_placeholder": "Numero di telefono",
+      "consent": "Acconsento a ricevere comunicazioni private da Palera Milano via email e telefono.",
+      "submit": "Invia",
+      "error_email": "Inserisci un indirizzo email valido",
+      "error_phone": "Inserisci un numero di telefono valido",
+      "error_consent": "Spunta la casella per continuare",
+      "thanks_title": "Grazie",
+      "thanks_text": "Il nostro team ti contatterà a breve."
     }
   }
 }

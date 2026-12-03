@@ -1,0 +1,60 @@
+{%- comment -%}
+  "Free consultation" pop-up. Shown at most once per browser session, after the
+  shopper has opened 3 different product pages ("models" wording) or switched
+  between colors 3 times on a product page ("colors" wording). Logic lives in
+  assets/pm-consult.js. All text is in locales under pm.consult (Italian editable
+  in Translate & Adapt).
+
+  Submitting does NOT send data anywhere yet: it only shows the thank-you state
+  and fires a "pm:consult:submit" event with { email, phone, consent, reason,
+  product, locale }. To connect Klaviyo later, listen for that event (or fill in
+  data-klaviyo-list-id below) in pm-consult.js.
+
+  Preview without the triggers: add ?pm-consult=models or ?pm-consult=colors to
+  any page URL.
+{%- endcomment -%}
+<div
+  class="pm-consult"
+  data-pm-consult
+  data-klaviyo-list-id=""
+  data-locale="{{ request.locale.iso_code }}"
+  {% if request.page_type == 'product' %}data-product-id="{{ product.id }}" data-product-title="{{ product.title | escape }}"{% endif %}
+  role="dialog"
+  aria-modal="false"
+  aria-labelledby="PmConsultTitle"
+  hidden>
+  <button type="button" class="pm-consult__close" data-pm-consult-close aria-label="{{ 'pm.consult.close' | t }}">
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="14" height="14"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+  </button>
+
+  <div class="pm-consult__step" data-pm-consult-step="intro">
+    <p class="pm-consult__title" id="PmConsultTitle">
+      <span data-pm-consult-reason="models">{{ 'pm.consult.title_models' | t }}</span>
+      <span data-pm-consult-reason="colors" hidden>{{ 'pm.consult.title_colors' | t }}</span>
+    </p>
+    <p class="pm-consult__text">{{ 'pm.consult.text' | t }}</p>
+    <button type="button" class="pm-consult__btn" data-pm-consult-open-form>{{ 'pm.consult.button' | t }}</button>
+  </div>
+
+  <form class="pm-consult__step pm-consult__form" data-pm-consult-step="form" novalidate hidden>
+    <p class="pm-consult__title">{{ 'pm.consult.form_title' | t }}</p>
+    <p class="pm-consult__text">{{ 'pm.consult.form_text' | t }}</p>
+    <label class="visually-hidden" for="PmConsultEmail">{{ 'pm.consult.email_placeholder' | t }}</label>
+    <input id="PmConsultEmail" class="pm-consult__input" type="email" name="email" autocomplete="email" placeholder="{{ 'pm.consult.email_placeholder' | t }}" required>
+    <label class="visually-hidden" for="PmConsultPhone">{{ 'pm.consult.phone_placeholder' | t }}</label>
+    <input id="PmConsultPhone" class="pm-consult__input" type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="{{ 'pm.consult.phone_placeholder' | t }}" required>
+    <label class="pm-consult__consent">
+      <input type="checkbox" name="consent" value="yes" required>
+      <span>{{ 'pm.consult.consent' | t }}</span>
+    </label>
+    <p class="pm-consult__error" data-pm-consult-error="email" hidden>{{ 'pm.consult.error_email' | t }}</p>
+    <p class="pm-consult__error" data-pm-consult-error="phone" hidden>{{ 'pm.consult.error_phone' | t }}</p>
+    <p class="pm-consult__error" data-pm-consult-error="consent" hidden>{{ 'pm.consult.error_consent' | t }}</p>
+    <button type="submit" class="pm-consult__btn">{{ 'pm.consult.submit' | t }}</button>
+  </form>
+
+  <div class="pm-consult__step" data-pm-consult-step="thanks" hidden>
+    <p class="pm-consult__title">{{ 'pm.consult.thanks_title' | t }}</p>
+    <p class="pm-consult__text">{{ 'pm.consult.thanks_text' | t }}</p>
+  </div>
+</div>
