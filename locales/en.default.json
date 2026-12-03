@@ -467,10 +467,10 @@
       "close": "Close",
       "title_models": "Difficult time choosing between models?",
       "title_colors": "Difficult time choosing between colors?",
-      "text": "Click below to receive a free consultation.",
-      "button": "Get a free consultation",
-      "form_title": "Your free consultation",
-      "form_text": "Leave your details and our team will contact you privately to help you choose.",
+      "text": "Let one of our stylists help you choose.",
+      "button": "Talk to a stylist",
+      "form_title": "Talk to a stylist",
+      "form_text": "Leave your details and one of our stylists will contact you personally.",
       "email_placeholder": "Email address",
       "phone_placeholder": "Phone number",
       "consent": "I agree to receive private communication from Palera Milano by email and phone.",
@@ -479,7 +479,7 @@
       "error_phone": "Please enter a valid phone number",
       "error_consent": "Please tick the box to continue",
       "thanks_title": "Thank you",
-      "thanks_text": "Our team will be in touch with you shortly."
+      "thanks_text": "One of our stylists will be in touch with you shortly."
     }
   }
 }

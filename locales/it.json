@@ -2748,10 +2748,10 @@
       "close": "Chiudi",
       "title_models": "Difficile scegliere tra i modelli?",
       "title_colors": "Difficile scegliere tra i colori?",
-      "text": "Clicca qui sotto per ricevere una consulenza gratuita.",
-      "button": "Richiedi una consulenza gratuita",
-      "form_title": "La tua consulenza gratuita",
-      "form_text": "Lascia i tuoi dati e il nostro team ti contatterà in privato per aiutarti nella scelta.",
+      "text": "Lasciati consigliare da uno dei nostri stylist.",
+      "button": "Parla con uno stylist",
+      "form_title": "Parla con uno stylist",
+      "form_text": "Lascia i tuoi dati e uno dei nostri stylist ti contatterà personalmente.",
       "email_placeholder": "Indirizzo email",
       "phone_placeholder": "Numero di telefono",
       "consent": "Acconsento a ricevere comunicazioni private da Palera Milano via email e telefono.",
@@ -2760,7 +2760,7 @@
       "error_phone": "Inserisci un numero di telefono valido",
       "error_consent": "Spunta la casella per continuare",
       "thanks_title": "Grazie",
-      "thanks_text": "Il nostro team ti contatterà a breve."
+      "thanks_text": "Uno dei nostri stylist ti contatterà a breve."
     }
   }
 }
