@@ -13897,11 +13897,14 @@ body .transcy-switcher-container.transcy-switcher-position__floating.transcy-swi
 }
 .pm-consult__consent input { flex: none; width: 15px; height: 15px; margin: 2px 0 0; accent-color: #000; }
 .pm-consult__error { margin: -4px 0 10px; font-size: 12px; color: #c8102e; }
+@media (min-width: 769px) {
+  .pm-consult--anchored { position: absolute; bottom: auto; }
+}
 @media (max-width: 768px) {
   .pm-consult {
     left: 16px;
     right: 16px;
-    bottom: 16px;
+    bottom: 84px; /* sits just above the Chat button */
     width: auto;
     max-width: none;
     padding: 22px 18px 18px;

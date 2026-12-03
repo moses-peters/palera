@@ -14,6 +14,7 @@
   var KEY_PRODUCTS = 'pm_consult_products';
   var KEY_COLORS = 'pm_consult_colors';
   var THRESHOLD = 3;
+  var METALS = ['gold', 'silver', 'oro', 'argento', 'rose gold', 'oro rosa', 'gunmetal', 'canna di fucile', 'bronze', 'bronzo', 'black', 'nero'];
 
   function get(key) { try { return window.sessionStorage.getItem(key); } catch (e) { return null; } }
   function set(key, val) { try { window.sessionStorage.setItem(key, val); } catch (e) {} }
@@ -31,11 +32,42 @@
     root.setAttribute('data-reason', reason);
     window.setTimeout(function () {
       root.hidden = false;
+      placeOverColors();
       requestAnimationFrame(function () {
         requestAnimationFrame(function () { root.classList.add('is-visible'); });
       });
     }, reason === 'colors' ? 900 : 2500);
   }
+
+  /* Desktop product pages: sit right over the color picker (the main Color
+     option, not the gold/silver hardware row). Phones, and pages without a
+     color picker, keep the fixed bottom position from the CSS. */
+  var desktop = window.matchMedia('(min-width: 769px)');
+  function colorGroup() {
+    var groups = document.querySelectorAll('.variant-wrapper .variant-input-wrap');
+    for (var i = 0; i < groups.length; i++) {
+      var g = groups[i];
+      if (g.closest('[data-pm-consult]') || g.closest('.modal') || !g.offsetParent) continue;
+      if (!isHardwareGroup(g)) return g.closest('.variant-wrapper');
+    }
+    return null;
+  }
+  function placeOverColors() {
+    var anchor = desktop.matches && colorGroup();
+    if (!anchor) {
+      root.classList.remove('pm-consult--anchored');
+      root.style.top = root.style.left = root.style.width = '';
+      return;
+    }
+    var r = anchor.getBoundingClientRect();
+    var width = Math.max(320, Math.min(520, r.width));
+    var left = Math.min(r.left + window.pageXOffset, document.documentElement.clientWidth - width - 16);
+    root.classList.add('pm-consult--anchored');
+    root.style.top = Math.max(0, r.top + window.pageYOffset - 8) + 'px';
+    root.style.left = Math.max(16, left) + 'px';
+    root.style.width = width + 'px';
+  }
+  window.addEventListener('resize', function () { if (!root.hidden) placeOverColors(); });
 
   function hide() {
     root.classList.remove('is-visible');
@@ -112,7 +144,6 @@
   }
 
   /* Color switches. A Gold/Silver-only option is the hardware, not a color. */
-  var METALS = ['gold', 'silver', 'oro', 'argento', 'rose gold', 'oro rosa', 'gunmetal', 'canna di fucile', 'bronze', 'bronzo', 'black', 'nero'];
   function isHardwareGroup(group) {
     var inputs = group ? group.querySelectorAll('input[type="radio"]') : [];
     if (!inputs.length) return false;
