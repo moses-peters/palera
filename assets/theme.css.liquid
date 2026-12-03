@@ -13812,6 +13812,9 @@ body .transcy-switcher-container.transcy-switcher-position__floating.transcy-swi
 
 /* ---------- Free consultation pop-up (snippets/pm-consult-popup.liquid) ---------- */
 .pm-consult {
+  --pm-consult-size: 13px;
+  font-family: inherit;
+  font-size: var(--pm-consult-size);
   position: fixed;
   left: 24px;
   bottom: 24px;
@@ -13860,13 +13863,13 @@ body .transcy-switcher-container.transcy-switcher-position__floating.transcy-swi
 }
 .pm-consult__title {
   margin: 0 28px 8px 0;
-  font-size: 13px;
+  font-size: var(--pm-consult-size);
   font-weight: 400;
   letter-spacing: 0.14em;
   line-height: 1.5;
   text-transform: uppercase;
 }
-.pm-consult__text { margin: 0 0 16px; font-size: 13px; line-height: 1.55; color: #444; }
+.pm-consult__text { margin: 0 0 16px; font-size: var(--pm-consult-size); line-height: 1.55; color: #444; }
 .pm-consult__btn {
   display: block;
   width: 100%;
@@ -13883,7 +13886,9 @@ body .transcy-switcher-container.transcy-switcher-position__floating.transcy-swi
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
 }
-.pm-consult__btn:hover { background: #fff; color: #000; }
+@media (hover: hover) {
+  .pm-consult__btn:hover { background: #fff; color: #000; }
+}
 .pm-consult__input {
   display: block;
   width: 100%;
@@ -13894,22 +13899,25 @@ body .transcy-switcher-container.transcy-switcher-position__floating.transcy-swi
   border-radius: 0;
   background: #fff;
   font: inherit;
-  font-size: 16px; /* 16px stops iPhone zooming in on focus */
+  font-size: var(--pm-consult-size);
 }
 .pm-consult__input:focus { outline: none; border-color: #000; }
-.pm-consult__consent {
+.pm-consult label.pm-consult__consent {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
   display: flex;
   gap: 10px;
   align-items: flex-start;
   margin: 4px 0 14px;
-  font-size: 11.5px;
+  font-size: var(--pm-consult-size);
   line-height: 1.5;
   color: #444;
   cursor: pointer;
 }
 .pm-consult__consent input { flex: none; width: 15px; height: 15px; margin: 2px 0 0; accent-color: #000; }
 .pm-consult__consent a { color: inherit; text-decoration: underline; }
-.pm-consult__error { margin: -4px 0 10px; font-size: 12px; color: #c8102e; }
+.pm-consult__error { margin: -4px 0 10px; font-size: var(--pm-consult-size); color: #c8102e; }
 @media (min-width: 769px) {
   .pm-consult--anchored { position: absolute; bottom: auto; }
 }
@@ -13921,14 +13929,26 @@ body .transcy-switcher-container.transcy-switcher-position__floating.transcy-swi
     width: auto;
     max-width: none;
     padding: 22px 18px 18px;
+    --pm-consult-size: 14px;
+  }
+  /* iPhone zooms into any field under 16px: render the fields at 16px and
+     scale them down so they still look the same size as the other text. */
+  .pm-consult__input {
+    font-size: 16px;
+    width: calc(100% / 0.875);
+    max-width: none;
+    height: 50px;
+    transform: scale(0.875);
+    transform-origin: left top;
+    margin-bottom: 4px;
   }
 }
 /* "Talk to a stylist" page (sections/pm-stylist.liquid) */
 .pm-stylist-form { margin-top: 32px; }
 .pm-policy-body .form-vertical label.pm-stylist-consent {
   display: flex; gap: 12px; align-items: flex-start; margin: 6px 0 22px;
-  font-size: 12px; font-weight: 400; line-height: 1.6; text-transform: none; letter-spacing: 0.01em;
+  font-size: inherit; font-weight: 400; line-height: 1.7; text-transform: none; letter-spacing: inherit; color: inherit;
 }
 .pm-policy-body .form-vertical label.pm-stylist-consent input { flex: none; width: 15px; height: 15px; margin: 3px 0 0; accent-color: #000; }
-.pm-policy-body .pm-stylist-form .pm-consult__error { margin: 0 0 6px; font-size: 12px; line-height: 1.5; text-align: left; }
+.pm-policy-body .pm-stylist-form .pm-consult__error { margin: 0 0 6px; font-size: inherit; line-height: 1.6; text-align: left; }
 .pm-stylist-thanks { margin-top: 32px; }
