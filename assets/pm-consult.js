@@ -9,6 +9,10 @@
 (function () {
   var root = document.querySelector('[data-pm-consult]');
   if (!root) return;
+  var backdrop = document.querySelector('[data-pm-consult-backdrop]');
+  if (backdrop) {
+    backdrop.addEventListener('click', function () { hide(); });
+  }
 
   var KEY_DONE = 'pm_consult_done';
   var KEY_PRODUCTS = 'pm_consult_products';
@@ -32,9 +36,13 @@
     root.setAttribute('data-reason', reason);
     window.setTimeout(function () {
       root.hidden = false;
+      if (backdrop) backdrop.hidden = false;
       placeOverColors();
       requestAnimationFrame(function () {
-        requestAnimationFrame(function () { root.classList.add('is-visible'); });
+        requestAnimationFrame(function () {
+          root.classList.add('is-visible');
+          if (backdrop) backdrop.classList.add('is-visible');
+        });
       });
     }, reason === 'colors' ? 900 : 2500);
   }
@@ -71,7 +79,11 @@
 
   function hide() {
     root.classList.remove('is-visible');
-    window.setTimeout(function () { root.hidden = true; }, 400);
+    if (backdrop) backdrop.classList.remove('is-visible');
+    window.setTimeout(function () {
+      root.hidden = true;
+      if (backdrop) backdrop.hidden = true;
+    }, 400);
   }
 
   function step(name) {

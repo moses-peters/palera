@@ -13815,7 +13815,7 @@ body .transcy-switcher-container.transcy-switcher-position__floating.transcy-swi
   position: fixed;
   left: 24px;
   bottom: 24px;
-  z-index: 29;
+  z-index: 1001;
   width: 340px;
   max-width: calc(100vw - 32px);
   padding: 26px 24px 22px;
@@ -13828,6 +13828,18 @@ body .transcy-switcher-container.transcy-switcher-position__floating.transcy-swi
   transform: translateY(16px);
   transition: opacity 0.4s ease, transform 0.4s ease;
 }
+.pm-consult-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.15);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.pm-consult-backdrop[hidden] { display: none; }
+.pm-consult-backdrop.is-visible { opacity: 1; }
 .pm-consult, .pm-consult * { box-sizing: border-box; }
 .pm-consult[hidden] { display: none; }
 .pm-consult.is-visible { opacity: 1; transform: none; }
