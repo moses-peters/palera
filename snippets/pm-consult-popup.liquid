@@ -46,7 +46,8 @@
     <input id="PmConsultPhone" class="pm-consult__input" type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="{{ 'pm.consult.phone_placeholder' | t }}" required>
     <label class="pm-consult__consent">
       <input type="checkbox" name="consent" value="yes" required>
-      <span>{{ 'pm.consult.consent' | t }}</span>
+      {%- assign pm_privacy_url = routes.root_url | append: '/policies/privacy-policy' | replace: '//', '/' -%}
+      <span data-pm-consult-consent-text>{{ 'pm.consult.consent_html' | t: url: pm_privacy_url }}</span>
     </label>
     <p class="pm-consult__error" data-pm-consult-error="email" hidden>{{ 'pm.consult.error_email' | t }}</p>
     <p class="pm-consult__error" data-pm-consult-error="phone" hidden>{{ 'pm.consult.error_phone' | t }}</p>

@@ -2754,7 +2754,7 @@
       "form_text": "Lascia i tuoi dati e uno dei nostri stylist ti contatterà personalmente.",
       "email_placeholder": "Indirizzo email",
       "phone_placeholder": "Numero di telefono",
-      "consent": "Acconsento a ricevere comunicazioni private da Palera Milano via email e telefono.",
+      "consent_html": "Acconsento a essere contattato/a da Palera Milano via email e telefono in merito alla mia richiesta e a ricevere comunicazioni private. Posso revocare il consenso in qualsiasi momento. Leggi la nostra <a href=\"{{ url }}\" target=\"_blank\" rel=\"noopener\">Informativa sulla privacy</a>.",
       "submit": "Invia",
       "error_email": "Inserisci un indirizzo email valido",
       "error_phone": "Inserisci un numero di telefono valido",

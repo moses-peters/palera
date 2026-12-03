@@ -473,7 +473,7 @@
       "form_text": "Leave your details and one of our stylists will contact you personally.",
       "email_placeholder": "Email address",
       "phone_placeholder": "Phone number",
-      "consent": "I agree to receive private communication from Palera Milano by email and phone.",
+      "consent_html": "I agree that Palera Milano may contact me by email and phone about my request and send me private communications. I can withdraw my consent at any time. See our <a href=\"{{ url }}\" target=\"_blank\" rel=\"noopener\">Privacy Policy</a>.",
       "submit": "Send",
       "error_email": "Please enter a valid email",
       "error_phone": "Please enter a valid phone number",

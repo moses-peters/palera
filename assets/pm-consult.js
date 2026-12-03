@@ -1,9 +1,11 @@
 /* Free consultation pop-up (markup: snippets/pm-consult-popup.liquid).
-   Counts, per browser session (sessionStorage):
+   Counts, per visit (sessionStorage: survives page changes and reloads in
+   the tab, starts fresh when the tab is closed and the shopper comes back):
      - different product pages opened  -> 3rd one shows the "models" version
      - color switches on a product page -> 3rd one shows the "colors" version
-   Shows at most once per session; once shown it never comes back in that
-   session, whether it was closed or submitted. Hardware/chain (gold/silver)
+   Shows at most once per visit; once shown it never comes back in that
+   visit, whether it was closed or submitted. Someone who submitted the
+   form never sees it again on that browser. Hardware/chain (gold/silver)
    switches do not count as color switches. Only listens to theme.js's
    "variant:change" event, it never touches the variant picker itself. */
 (function () {
@@ -20,8 +22,23 @@
   var THRESHOLD = 3;
   var METALS = ['gold', 'silver', 'oro', 'argento', 'rose gold', 'oro rosa', 'gunmetal', 'canna di fucile', 'bronze', 'bronzo', 'black', 'nero'];
 
-  function get(key) { try { return window.sessionStorage.getItem(key); } catch (e) { return null; } }
-  function set(key, val) { try { window.sessionStorage.setItem(key, val); } catch (e) {} }
+  var STORE = 'pm_consult_visit';
+  var KEY_SUBMITTED = 'pm_consult_submitted';
+  var visit = {};
+  function load() {
+    try { visit = JSON.parse(window.sessionStorage.getItem(STORE) || '{}') || {}; } catch (e) { visit = {}; }
+  }
+  function save() {
+    try { window.sessionStorage.setItem(STORE, JSON.stringify(visit)); } catch (e) {}
+  }
+  function get(key) {
+    if (key === KEY_DONE) {
+      try { if (window.localStorage.getItem(KEY_SUBMITTED)) return '1'; } catch (e) {}
+    }
+    return visit[key] == null ? null : visit[key];
+  }
+  function set(key, val) { load(); visit[key] = val; save(); }
+  load();
 
   var forced = (window.location.search.match(/[?&]pm-consult=(models|colors)/) || [])[1];
   var scheduled = false;
@@ -29,7 +46,7 @@
   function show(reason) {
     if (scheduled || (!forced && get(KEY_DONE))) return;
     scheduled = true;
-    set(KEY_DONE, '1');
+    if (!forced) set(KEY_DONE, '1');
     root.querySelectorAll('[data-pm-consult-reason]').forEach(function (el) {
       el.hidden = el.getAttribute('data-pm-consult-reason') !== reason;
     });
@@ -130,12 +147,16 @@
         email: email,
         phone: phone,
         consent: consent,
+        /* GDPR proof of consent: exact wording shown and when it was given */
+        consentText: (root.querySelector('[data-pm-consult-consent-text]') || {}).textContent || '',
+        consentAt: new Date().toISOString(),
         reason: root.getAttribute('data-reason'),
         product: root.getAttribute('data-product-title') || null,
         locale: root.getAttribute('data-locale'),
         listId: root.getAttribute('data-klaviyo-list-id') || null
       }
     }));
+    try { window.localStorage.setItem(KEY_SUBMITTED, String(Date.now())); } catch (e) {}
     step('thanks');
     window.setTimeout(hide, 5000);
   });
