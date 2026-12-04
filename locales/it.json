@@ -2715,11 +2715,11 @@
     },
     "consult": {
       "close": "Chiudi",
-      "title_models": "Difficile scegliere tra i modelli?",
-      "title_colors": "Difficile scegliere tra i colori?",
+      "title_models": "Tra un modello e l'altro?",
+      "title_colors": "Tra un colore e l'altro?",
       "text": "Lasciati consigliare da uno dei nostri stylist.",
-      "button": "Parla con uno stylist",
-      "form_title": "Parla con uno stylist",
+      "button": "Parla con un nostro stylist",
+      "form_title": "Parla con un nostro stylist",
       "form_text": "Lascia i tuoi dati e uno dei nostri stylist ti contatterà personalmente.",
       "email_placeholder": "Indirizzo email",
       "phone_placeholder": "Numero di telefono",
@@ -2731,8 +2731,8 @@
       "error_consent": "Spunta la casella per continuare",
       "thanks_title": "Grazie",
       "thanks_text": "Uno dei nostri stylist ti contatterà a breve.",
-      "footer_link": "Parla con uno stylist",
-      "page_title": "Parla con uno stylist",
+      "footer_link": "Consulenza di stile",
+      "page_title": "Consulenza di stile",
       "page_intro": "Non sai quale borsa, colore o finitura scegliere? Lascia i tuoi dati qui sotto e uno dei nostri stylist ti contatterà personalmente per aiutarti nella scelta, senza alcun costo.",
       "error_send": "Si è verificato un errore, riprova oppure scrivici a clientservice@paleramilano.com"
     }
