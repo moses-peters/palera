@@ -102,10 +102,10 @@
             profile: {
               data: {
                 type: 'profile',
-                attributes: {
-                  email: email,
-                  subscriptions: { email: { marketing: { consent: 'SUBSCRIBED' } } }
-                }
+                /* Joining the list via this endpoint records email
+                   marketing consent (revision 2024-10-15 takes no
+                   "subscriptions" field here: Klaviyo rejects it). */
+                attributes: { email: email }
               }
             }
           },
