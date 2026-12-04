@@ -1097,6 +1097,33 @@
         "default": true
       },
       {
+        "type": "header",
+        "content": "Dated message (scrolls first, hides itself)"
+      },
+      {
+        "type": "text",
+        "id": "pm_notice_dated_en",
+        "label": "Dated message (English)",
+        "default": "Order by 5 December for Christmas delivery"
+      },
+      {
+        "type": "text",
+        "id": "pm_notice_dated_it",
+        "label": "Dated message (Italian)",
+        "default": "Ordina entro il 5 dicembre per la consegna entro Natale"
+      },
+      {
+        "type": "text",
+        "id": "pm_notice_dated_until",
+        "label": "Show until (YYYY-MM-DD)",
+        "default": "2026-12-05",
+        "info": "Shown through the end of this day (Italian time), hidden automatically from the next day. Leave empty to show it with no end date."
+      },
+      {
+        "type": "header",
+        "content": "Regular messages"
+      },
+      {
         "type": "text",
         "id": "pm_notice_text_en",
         "label": "Message 1 (English)",
