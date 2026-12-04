@@ -1104,13 +1104,13 @@
         "type": "text",
         "id": "pm_notice_dated_en",
         "label": "Dated message (English)",
-        "default": "Order by 5 December for Christmas delivery"
+        "default": "Order by December 5th to receive ahead of Christmas"
       },
       {
         "type": "text",
         "id": "pm_notice_dated_it",
         "label": "Dated message (Italian)",
-        "default": "Ordina entro il 5 dicembre per la consegna entro Natale"
+        "default": "Ordina entro il 5 dicembre per riceverlo prima di Natale"
       },
       {
         "type": "text",
