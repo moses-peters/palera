@@ -12,14 +12,20 @@
    do not count as color switches. Only listens to theme.js's
    "variant:change" event, it never touches the variant picker itself.
 
-   Sending: a "Personal Styling Request" event goes to Klaviyo (client API,
-   public key only) with the email, phone, the bags viewed and colors tried
-   in this visit, and the exact consent wording + time. The person is NOT
-   subscribed to email/SMS marketing: the consent is only to be contacted
-   about the styling request. In Klaviyo the profile also gets the property
-   "Personal Styling Request" (date), which a segment/flow can use. */
+   Two consent lines (Moses, Dec 4 2026): "contact me about my styling
+   request" (required) and "send me news by email" (optional).
+
+   Sending (Klaviyo client API, public key only):
+     1. always: a "Personal Styling Request" event with the email, phone, the
+        bags viewed and colors tried in this visit, and both consent choices
+        with their exact wording + time. The profile gets matching
+        "Personal Styling ..." properties.
+     2. only if the marketing line is ticked: the email is subscribed to the
+        "Personal Styling" list (LIST_ID) with email marketing consent.
+        No SMS subscription. */
 (function () {
   var KEY_SUBMITTED = 'pm_consult_submitted';
+  var LIST_ID = 'X8yxST'; /* Klaviyo list "Personal Styling" */
   var STORE = 'pm_consult_visit';
   var THRESHOLD = 3;
   var HISTORY_MAX = 20;
@@ -47,6 +53,7 @@
     var email = form.elements.email.value.trim();
     var phone = form.elements.phone.value.trim();
     var consent = form.elements.consent.checked;
+    var marketing = !!(form.elements.marketing && form.elements.marketing.checked);
     var errors = {
       email: !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email),
       phone: phone.replace(/[^\d]/g, '').length < 6,
@@ -60,7 +67,7 @@
     });
     var sendError = scope.querySelector('[data-pm-consult-error="send"]');
     if (sendError) sendError.hidden = true;
-    return ok ? { email: email, phone: phone } : null;
+    return ok ? { email: email, phone: phone, marketing: marketing } : null;
   }
 
   /* Klaviyo only accepts phone numbers in international format (+39...).
@@ -77,6 +84,35 @@
     return (window.theme && theme.settings && theme.settings.klaviyoCompanyId) ||
       scope.getAttribute('data-klaviyo-company') ||
       (scope.querySelector('[data-klaviyo-company]') || { getAttribute: function () { return null; } }).getAttribute('data-klaviyo-company');
+  }
+
+  function subscribe(id, email, source) {
+    return fetch('https://a.klaviyo.com/client/subscriptions/?company_id=' + encodeURIComponent(id), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/vnd.api+json',
+        'revision': '2024-10-15'
+      },
+      body: JSON.stringify({
+        data: {
+          type: 'subscription',
+          attributes: {
+            custom_source: source,
+            profile: {
+              data: {
+                type: 'profile',
+                attributes: {
+                  email: email,
+                  subscriptions: { email: { marketing: { consent: 'SUBSCRIBED' } } }
+                }
+              }
+            }
+          },
+          relationships: { list: { data: { type: 'list', id: LIST_ID } } }
+        }
+      })
+    }).then(function (res) { return res.ok; });
   }
 
   function postEvent(id, profile, properties) {
@@ -104,7 +140,10 @@
     load();
     var id = companyId(scope);
     if (!id || !window.fetch) return Promise.resolve(false);
-    var textEl = scope.querySelector('[data-pm-consult-consent-text]');
+    function consentText(kind) {
+      var el = scope.querySelector('[data-pm-consult-consent-text="' + kind + '"]');
+      return el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+    }
     var now = new Date().toISOString();
     var language = (document.documentElement.lang || '').slice(0, 2);
     var properties = {
@@ -118,24 +157,35 @@
       Phone: data.phone,
       Language: language,
       PageURL: window.location.href.split('#')[0],
-      /* GDPR proof of consent: exact wording shown and when it was given */
-      ConsentText: textEl ? textEl.textContent.replace(/\s+/g, ' ').trim() : '',
+      /* GDPR proof of consent: exact wording shown, the choice, and when */
+      ContactConsent: true,
+      ContactConsentText: consentText('contact'),
+      MarketingConsent: data.marketing,
+      MarketingConsentText: data.marketing ? consentText('marketing') : null,
       ConsentGivenAt: now
     };
     var profileProps = {
       'Personal Styling Request': now,
       'Personal Styling Phone': data.phone,
-      'Personal Styling Language': language
+      'Personal Styling Language': language,
+      'Personal Styling Contact Consent': now,
+      'Personal Styling Marketing Consent': data.marketing
     };
     var profile = { email: data.email, properties: profileProps };
     var e164 = toE164(data.phone);
     if (e164) profile.phone_number = e164;
 
-    return postEvent(id, profile, properties).then(function (ok) {
+    var eventSent = postEvent(id, profile, properties).then(function (ok) {
       if (ok || !e164) return ok;
       /* Klaviyo rejected the phone number: send again without it. */
       delete profile.phone_number;
       return postEvent(id, profile, properties);
+    });
+    var listJoined = data.marketing ?
+      subscribe(id, data.email, 'Talk to a stylist (' + extra.source + ')') :
+      Promise.resolve(true);
+    return Promise.all([eventSent, listJoined]).then(function (r) {
+      return r[0] && r[1];
     }).catch(function () { return false; }).then(function (ok) {
       if (ok) {
         try { window.localStorage.setItem(KEY_SUBMITTED, now); } catch (e) {}
