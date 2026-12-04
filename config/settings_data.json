@@ -9,6 +9,16 @@
  */
 {
   "current": {
+    "pm_notice_show": true,
+    "pm_notice_text_en": "Due to peak season, delivery may take up to 3 weeks",
+    "pm_notice_text_it": "A causa dell'alta stagione, la consegna può richiedere fino a 3 settimane",
+    "pm_notice_text2_en": "Free shipping in the EU",
+    "pm_notice_text2_it": "Spedizione gratuita in UE",
+    "pm_notice_text3_en": "Free worldwide shipping on orders over €450",
+    "pm_notice_text3_it": "Spedizione gratuita in tutto il mondo per ordini superiori a 450 €",
+    "pm_notice_dated_en": "Order by 5 December for Christmas delivery",
+    "pm_notice_dated_it": "Ordina entro il 5 dicembre per la consegna entro Natale",
+    "pm_notice_dated_until": "2026-12-05",
     "color_body_bg": "#ffffff",
     "color_body_text": "#000000",
     "color_price": "#1c1d1d",

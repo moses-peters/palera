@@ -1084,6 +1084,84 @@
     ]
   },
   {
+    "name": "PM: Shipping notice",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Slim scrolling bar shown above the header on every page. Messages scroll one after another; leave a message empty to skip it."
+      },
+      {
+        "type": "checkbox",
+        "id": "pm_notice_show",
+        "label": "Show notice",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Dated message (scrolls first, hides itself)"
+      },
+      {
+        "type": "text",
+        "id": "pm_notice_dated_en",
+        "label": "Dated message (English)",
+        "default": "Order by 5 December for Christmas delivery"
+      },
+      {
+        "type": "text",
+        "id": "pm_notice_dated_it",
+        "label": "Dated message (Italian)",
+        "default": "Ordina entro il 5 dicembre per la consegna entro Natale"
+      },
+      {
+        "type": "text",
+        "id": "pm_notice_dated_until",
+        "label": "Show until (YYYY-MM-DD)",
+        "default": "2026-12-05",
+        "info": "Shown through the end of this day (Italian time), hidden automatically from the next day. Leave empty to show it with no end date."
+      },
+      {
+        "type": "header",
+        "content": "Regular messages"
+      },
+      {
+        "type": "text",
+        "id": "pm_notice_text_en",
+        "label": "Message 1 (English)",
+        "default": "Due to peak season, delivery may take up to 3 weeks"
+      },
+      {
+        "type": "text",
+        "id": "pm_notice_text_it",
+        "label": "Message 1 (Italian)",
+        "default": "A causa dell'alta stagione, la consegna può richiedere fino a 3 settimane"
+      },
+      {
+        "type": "text",
+        "id": "pm_notice_text2_en",
+        "label": "Message 2 (English)",
+        "default": "Free shipping in the EU"
+      },
+      {
+        "type": "text",
+        "id": "pm_notice_text2_it",
+        "label": "Message 2 (Italian)",
+        "default": "Spedizione gratuita in UE"
+      },
+      {
+        "type": "text",
+        "id": "pm_notice_text3_en",
+        "label": "Message 3 (English)",
+        "default": "Free worldwide shipping on orders over €450"
+      },
+      {
+        "type": "text",
+        "id": "pm_notice_text3_it",
+        "label": "Message 3 (Italian)",
+        "default": "Spedizione gratuita in tutto il mondo per ordini superiori a 450 €"
+      }
+    ]
+  },
+  {
     "name": "Klaviyo",
     "settings": [
       {

@@ -1,0 +1,75 @@
+{%- comment -%}
+  Slim site-wide scrolling notice above the header (delivery times, free shipping...).
+  Turn on/off and edit the messages in Theme settings > "PM: Shipping notice".
+  Messages scroll one after another; an empty message is skipped.
+  The "Dated message" scrolls first and disappears by itself after its "Show until" date
+  (end of that day, Italian time). It is also removed in the browser, so cached pages hide it too.
+{%- endcomment -%}
+{%- if settings.pm_notice_show -%}
+  {%- liquid
+    if request.locale.iso_code == 'it'
+      assign pm_m0 = settings.pm_notice_dated_it | escape
+      assign pm_m1 = settings.pm_notice_text_it | escape
+      assign pm_m2 = settings.pm_notice_text2_it | escape
+      assign pm_m3 = settings.pm_notice_text3_it | escape
+    else
+      assign pm_m0 = settings.pm_notice_dated_en | escape
+      assign pm_m1 = settings.pm_notice_text_en | escape
+      assign pm_m2 = settings.pm_notice_text2_en | escape
+      assign pm_m3 = settings.pm_notice_text3_en | escape
+    endif
+    assign pm_until = settings.pm_notice_dated_until | strip
+    if pm_m0 != blank and pm_until != blank
+      assign pm_now = 'now' | date: '%s' | plus: 0
+      assign pm_end = pm_until | append: ' 23:59:59 +0100' | date: '%s' | plus: 0
+      if pm_end > 0 and pm_now > pm_end
+        assign pm_m0 = ''
+      endif
+    endif
+    assign pm_label = ''
+    capture pm_cycle
+      if pm_m0 != blank
+        echo '<span class="pm-notice__item pm-notice__item--dated">' | append: pm_m0 | append: '</span>'
+        assign pm_label = pm_label | append: pm_m0 | append: '. '
+      endif
+      if pm_m1 != blank
+        echo '<span class="pm-notice__item">' | append: pm_m1 | append: '</span>'
+        assign pm_label = pm_label | append: pm_m1 | append: '. '
+      endif
+      if pm_m2 != blank
+        echo '<span class="pm-notice__item">' | append: pm_m2 | append: '</span>'
+        assign pm_label = pm_label | append: pm_m2 | append: '. '
+      endif
+      if pm_m3 != blank
+        echo '<span class="pm-notice__item">' | append: pm_m3 | append: '</span>'
+        assign pm_label = pm_label | append: pm_m3
+      endif
+    endcapture
+  -%}
+  {%- if pm_label != blank -%}
+    {%- capture pm_notice_group -%}
+      <div class="pm-notice__group">
+        {%- for i in (1..2) -%}{{ pm_cycle }}{%- endfor -%}
+      </div>
+    {%- endcapture -%}
+    <div class="pm-notice" id="PmNotice" role="note" aria-label="{{ pm_label | strip | escape }}">
+      <div class="pm-notice__track">
+        {{ pm_notice_group }}
+        {{ pm_notice_group | replace: 'class="pm-notice__group"', 'class="pm-notice__group" aria-hidden="true"' }}
+      </div>
+    </div>
+    {%- if pm_m0 != blank and pm_until != blank -%}
+      <script>
+        (function () {
+          var end = Date.parse({{ pm_until | append: 'T23:59:59+01:00' | json }});
+          if (!end || Date.now() <= end) return;
+          var bar = document.getElementById('PmNotice');
+          if (!bar) return;
+          bar.querySelectorAll('.pm-notice__item--dated').forEach(function (el) { el.remove(); });
+          if (!bar.querySelector('.pm-notice__item')) { bar.remove(); return; }
+          bar.setAttribute('aria-label', {{ pm_label | remove_first: pm_m0 | remove_first: '. ' | strip | json }});
+        })();
+      </script>
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}
