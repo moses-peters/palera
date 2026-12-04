@@ -1,9 +1,10 @@
 {%- comment -%}
   "Talk to a stylist" page (template page.stylist). Same fields as the
   consultation pop-up (snippets/pm-consult-popup.liquid): email, phone and
-  the GDPR consent tick. Handled by assets/pm-consult.js
-  ([data-pm-stylist-form]); like the pop-up, nothing is sent anywhere yet
-  until Klaviyo is connected. Linked from the footer's Get in touch column
+  the two consent ticks (contact required, marketing optional). Handled by assets/pm-consult.js
+  ([data-pm-stylist-form]): like the pop-up, sends a "Personal Styling
+  Request" event to Klaviyo, and subscribes the email to the "Personal
+  Styling" list only if the optional marketing line is ticked. Linked from the footer's Get in touch column
   (sections/pm-footer.liquid) once a page uses this template.
 {%- endcomment -%}
 {{ 'pm-policy.css' | asset_url | stylesheet_tag }}
@@ -28,10 +29,14 @@
         <label for="StylistPhone-{{ section.id }}">{{ 'pm.consult.phone_placeholder' | t }}</label>
         <input type="tel" id="StylistPhone-{{ section.id }}" class="input-full" name="phone" autocomplete="tel" inputmode="tel" required value="{{ customer.phone }}">
 
+        {%- assign pm_privacy_url = routes.root_url | append: '/policies/privacy-policy' | replace: '//', '/' -%}
         <label class="pm-consult__consent pm-stylist-consent">
           <input type="checkbox" name="consent" value="yes" required>
-          {%- assign pm_privacy_url = routes.root_url | append: '/policies/privacy-policy' | replace: '//', '/' -%}
-          <span data-pm-consult-consent-text>{{ 'pm.consult.consent_html' | t: url: pm_privacy_url }}</span>
+          <span data-pm-consult-consent-text="contact">{{ 'pm.consult.consent_contact_html' | t: url: pm_privacy_url }}</span>
+        </label>
+        <label class="pm-consult__consent pm-stylist-consent pm-consult__consent--optional">
+          <input type="checkbox" name="marketing" value="yes">
+          <span data-pm-consult-consent-text="marketing">{{ 'pm.consult.consent_marketing' | t }}</span>
         </label>
 
         <p class="pm-consult__error" data-pm-consult-error="email" hidden>{{ 'pm.consult.error_email' | t }}</p>
