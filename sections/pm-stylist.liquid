@@ -1,0 +1,64 @@
+{%- comment -%}
+  "Talk to a stylist" page (template page.stylist). Same fields as the
+  consultation pop-up (snippets/pm-consult-popup.liquid): email, phone and
+  the GDPR consent tick. Handled by assets/pm-consult.js
+  ([data-pm-stylist-form]); like the pop-up, nothing is sent anywhere yet
+  until Klaviyo is connected. Linked from the footer's Get in touch column
+  (sections/pm-footer.liquid) once a page uses this template.
+{%- endcomment -%}
+{{ 'pm-policy.css' | asset_url | stylesheet_tag }}
+
+<div class="pm-policy pm-stylist" data-klaviyo-company="{{ settings.klaviyo_public_api_key | default: 'UwummL' }}">
+  {%- assign pm_stylist_title = section.settings.title | default: page.title -%}
+  {%- if pm_stylist_title == blank -%}{%- assign pm_stylist_title = 'pm.consult.page_title' | t -%}{%- endif -%}
+  <h1 class="pm-policy-title">{{ pm_stylist_title }}</h1>
+
+  <div class="pm-policy-body rte">
+    {%- if section.settings.text != blank -%}
+      {{ section.settings.text }}
+    {%- else -%}
+      <p>{{ 'pm.consult.page_intro' | t }}</p>
+    {%- endif -%}
+
+    <form class="pm-stylist-form" data-pm-stylist-form novalidate>
+      <div class="form-vertical">
+        <label for="StylistEmail-{{ section.id }}">{{ 'pm.consult.email_placeholder' | t }}</label>
+        <input type="email" id="StylistEmail-{{ section.id }}" class="input-full" name="email" autocomplete="email" autocapitalize="off" required value="{{ customer.email }}">
+
+        <label for="StylistPhone-{{ section.id }}">{{ 'pm.consult.phone_placeholder' | t }}</label>
+        <input type="tel" id="StylistPhone-{{ section.id }}" class="input-full" name="phone" autocomplete="tel" inputmode="tel" required value="{{ customer.phone }}">
+
+        <label class="pm-consult__consent pm-stylist-consent">
+          <input type="checkbox" name="consent" value="yes" required>
+          {%- assign pm_privacy_url = routes.root_url | append: '/policies/privacy-policy' | replace: '//', '/' -%}
+          <span data-pm-consult-consent-text>{{ 'pm.consult.consent_html' | t: url: pm_privacy_url }}</span>
+        </label>
+
+        <p class="pm-consult__error" data-pm-consult-error="email" hidden>{{ 'pm.consult.error_email' | t }}</p>
+        <p class="pm-consult__error" data-pm-consult-error="phone" hidden>{{ 'pm.consult.error_phone' | t }}</p>
+        <p class="pm-consult__error" data-pm-consult-error="consent" hidden>{{ 'pm.consult.error_consent' | t }}</p>
+        <p class="pm-consult__error" data-pm-consult-error="send" hidden>{{ 'pm.consult.error_send' | t }}</p>
+
+        <button type="submit" class="btn">{{ 'pm.consult.submit' | t }}</button>
+      </div>
+    </form>
+
+    <div class="pm-stylist-thanks" data-pm-stylist-thanks hidden>
+      <p><strong>{{ 'pm.consult.thanks_title' | t }}.</strong> {{ 'pm.consult.thanks_text' | t }}</p>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "PM: Talk to a stylist",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "info": "Leave empty to use the page title" },
+    { "type": "richtext", "id": "text", "label": "Intro text", "info": "Leave empty for the default (translated) intro" }
+  ],
+  "presets": [{ "name": "PM: Talk to a stylist" }],
+  "disabled_on": {
+    "groups": ["footer", "header", "custom.popups"]
+  }
+}
+{% endschema %}

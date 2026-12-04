@@ -157,6 +157,9 @@
 
     <script src="{{ 'theme.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'pm-wishlist.js' | asset_url }}" defer="defer"></script>
+    {%- unless request.page_type == 'cart' or request.page_type contains 'customers/' or request.page_type == 'password' -%}
+      <script src="{{ 'pm-consult.js' | asset_url }}" defer="defer"></script>
+    {%- endunless -%}
 
     <script>
       (function() {
@@ -652,6 +655,9 @@
       render 'video-modal'
       render 'photoswipe-template'
       render 'tool-tip'
+      unless request.page_type == 'cart' or request.page_type contains 'customers/' or request.page_type == 'password'
+        render 'pm-consult-popup'
+      endunless
     -%}
 
     {% comment %} Image markup used when building product grid item via JS {% endcomment %}

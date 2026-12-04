@@ -431,6 +431,28 @@
       "time_10_days": "taking about 10 days",
       "time_3_weeks": "taking about 3 weeks",
       "shipping": "Complimentary Shipping on Orders Over €450"
+    },
+    "consult": {
+      "close": "Close",
+      "title_models": "Difficult time choosing between models?",
+      "title_colors": "Difficult time choosing between colors?",
+      "text": "Let one of our stylists help you choose.",
+      "button": "Talk to a stylist",
+      "form_title": "Talk to a stylist",
+      "form_text": "Leave your details and one of our stylists will contact you personally.",
+      "email_placeholder": "Email address",
+      "phone_placeholder": "Phone number",
+      "consent_html": "I agree to be contacted by Palera Milano by email or phone about my styling request. See our <a href=\"{{ url }}\" target=\"_blank\" rel=\"noopener\">Privacy Policy</a>.",
+      "submit": "Send",
+      "error_email": "Please enter a valid email",
+      "error_phone": "Please enter a valid phone number",
+      "error_consent": "Please tick the box to continue",
+      "thanks_title": "Thank you",
+      "thanks_text": "One of our stylists will be in touch with you shortly.",
+      "footer_link": "Talk to a stylist",
+      "page_title": "Talk to a stylist",
+      "page_intro": "Not sure which bag, color or hardware is right for you? Leave your details below and one of our stylists will contact you personally to help you choose, at no cost.",
+      "error_send": "Something went wrong, please try again or write to us at clientservice@paleramilano.com"
     }
   }
 }

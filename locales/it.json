@@ -2712,6 +2712,28 @@
       "time_10_days": "con tempi di realizzazione di circa 10 giorni",
       "time_3_weeks": "con tempi di realizzazione di circa 3 settimane",
       "shipping": "Spedizione gratuita per ordini superiori a €450"
+    },
+    "consult": {
+      "close": "Chiudi",
+      "title_models": "Difficile scegliere tra i modelli?",
+      "title_colors": "Difficile scegliere tra i colori?",
+      "text": "Lasciati consigliare da uno dei nostri stylist.",
+      "button": "Parla con uno stylist",
+      "form_title": "Parla con uno stylist",
+      "form_text": "Lascia i tuoi dati e uno dei nostri stylist ti contatterà personalmente.",
+      "email_placeholder": "Indirizzo email",
+      "phone_placeholder": "Numero di telefono",
+      "consent_html": "Acconsento a essere contattato/a da Palera Milano via email o telefono in merito alla mia richiesta di consulenza. Leggi la nostra <a href=\"{{ url }}\" target=\"_blank\" rel=\"noopener\">Informativa sulla privacy</a>.",
+      "submit": "Invia",
+      "error_email": "Inserisci un indirizzo email valido",
+      "error_phone": "Inserisci un numero di telefono valido",
+      "error_consent": "Spunta la casella per continuare",
+      "thanks_title": "Grazie",
+      "thanks_text": "Uno dei nostri stylist ti contatterà a breve.",
+      "footer_link": "Parla con uno stylist",
+      "page_title": "Parla con uno stylist",
+      "page_intro": "Non sai quale borsa, colore o finitura scegliere? Lascia i tuoi dati qui sotto e uno dei nostri stylist ti contatterà personalmente per aiutarti nella scelta, senza alcun costo.",
+      "error_send": "Si è verificato un errore, riprova oppure scrivici a clientservice@paleramilano.com"
     }
   }
 }

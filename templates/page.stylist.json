@@ -1,0 +1,14 @@
+{
+  "sections": {
+    "main": {
+      "type": "pm-stylist",
+      "settings": {
+        "title": "",
+        "text": ""
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
