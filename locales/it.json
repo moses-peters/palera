@@ -2754,7 +2754,7 @@
       "form_text": "Lascia i tuoi dati e uno dei nostri stylist ti contatterà personalmente.",
       "email_placeholder": "Indirizzo email",
       "phone_placeholder": "Numero di telefono",
-      "consent_html": "Acconsento a essere contattato/a da Palera Milano via email e telefono in merito alla mia richiesta e a ricevere comunicazioni private. Posso revocare il consenso in qualsiasi momento. Leggi la nostra <a href=\"{{ url }}\" target=\"_blank\" rel=\"noopener\">Informativa sulla privacy</a>.",
+      "consent_html": "Acconsento a essere contattato/a da Palera Milano via email o telefono in merito alla mia richiesta di consulenza. Leggi la nostra <a href=\"{{ url }}\" target=\"_blank\" rel=\"noopener\">Informativa sulla privacy</a>.",
       "submit": "Invia",
       "error_email": "Inserisci un indirizzo email valido",
       "error_phone": "Inserisci un numero di telefono valido",
@@ -2763,7 +2763,8 @@
       "thanks_text": "Uno dei nostri stylist ti contatterà a breve.",
       "footer_link": "Parla con uno stylist",
       "page_title": "Parla con uno stylist",
-      "page_intro": "Non sai quale borsa, colore o finitura scegliere? Lascia i tuoi dati qui sotto e uno dei nostri stylist ti contatterà personalmente per aiutarti nella scelta, senza alcun costo."
+      "page_intro": "Non sai quale borsa, colore o finitura scegliere? Lascia i tuoi dati qui sotto e uno dei nostri stylist ti contatterà personalmente per aiutarti nella scelta, senza alcun costo.",
+      "error_send": "Si è verificato un errore, riprova oppure scrivici a clientservice@paleramilano.com"
     }
   }
 }

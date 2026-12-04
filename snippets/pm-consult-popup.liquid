@@ -1,14 +1,12 @@
 {%- comment -%}
-  "Free consultation" pop-up. Shown at most once per browser session, after the
-  shopper has opened 3 different product pages ("models" wording) or switched
-  between colors 3 times on a product page ("colors" wording). Logic lives in
-  assets/pm-consult.js. All text is in locales under pm.consult (Italian editable
-  in Translate & Adapt).
+  "Talk to a stylist" pop-up. Shown at most once per visit, after the shopper
+  has opened 3 different product pages ("models" wording) or switched between
+  colors 3 times on a product page ("colors" wording). Logic and the Klaviyo
+  "Personal Styling Request" event live in assets/pm-consult.js. All text is
+  in locales under pm.consult (Italian editable in Translate & Adapt).
 
-  Submitting does NOT send data anywhere yet: it only shows the thank-you state
-  and fires a "pm:consult:submit" event with { email, phone, consent, reason,
-  product, locale }. To connect Klaviyo later, listen for that event (or fill in
-  data-klaviyo-list-id below) in pm-consult.js.
+  Not a marketing sign-up: the consent is only to be contacted about the
+  styling request, so nobody is subscribed to email/SMS marketing.
 
   Preview without the triggers: add ?pm-consult=models or ?pm-consult=colors to
   any page URL.
@@ -17,9 +15,9 @@
 <div
   class="pm-consult"
   data-pm-consult
-  data-klaviyo-list-id=""
+  data-klaviyo-company="{{ settings.klaviyo_public_api_key | default: 'UwummL' }}"
   data-locale="{{ request.locale.iso_code }}"
-  {% if request.page_type == 'product' %}data-product-id="{{ product.id }}" data-product-title="{{ product.title | escape }}"{% endif %}
+  {% if request.page_type == 'product' %}data-product-id="{{ product.id }}" data-product-title="{{ product.title | escape }}" data-product-url="{{ product.url | split: '?' | first }}"{% endif %}
   role="dialog"
   aria-modal="false"
   aria-labelledby="PmConsultTitle"
@@ -52,6 +50,7 @@
     <p class="pm-consult__error" data-pm-consult-error="email" hidden>{{ 'pm.consult.error_email' | t }}</p>
     <p class="pm-consult__error" data-pm-consult-error="phone" hidden>{{ 'pm.consult.error_phone' | t }}</p>
     <p class="pm-consult__error" data-pm-consult-error="consent" hidden>{{ 'pm.consult.error_consent' | t }}</p>
+    <p class="pm-consult__error" data-pm-consult-error="send" hidden>{{ 'pm.consult.error_send' | t }}</p>
     <button type="submit" class="pm-consult__btn">{{ 'pm.consult.submit' | t }}</button>
   </form>
 

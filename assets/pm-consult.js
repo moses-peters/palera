@@ -1,17 +1,48 @@
-/* Free consultation pop-up (markup: snippets/pm-consult-popup.liquid).
-   Counts, per visit (sessionStorage: survives page changes and reloads in
-   the tab, starts fresh when the tab is closed and the shopper comes back):
+/* "Talk to a stylist": pop-up (snippets/pm-consult-popup.liquid) and page
+   form (sections/pm-stylist.liquid).
+
+   Pop-up: counts, per visit (sessionStorage: survives page changes and
+   reloads in the tab, starts fresh when the tab is closed and the shopper
+   comes back):
      - different product pages opened  -> 3rd one shows the "models" version
      - color switches on a product page -> 3rd one shows the "colors" version
    Shows at most once per visit; once shown it never comes back in that
-   visit, whether it was closed or submitted. Someone who submitted the
-   form never sees it again on that browser. Hardware/chain (gold/silver)
-   switches do not count as color switches. Only listens to theme.js's
-   "variant:change" event, it never touches the variant picker itself. */
+   visit, whether it was closed or submitted. Someone who submitted a request
+   never sees it again on that browser. Hardware/chain (gold/silver) switches
+   do not count as color switches. Only listens to theme.js's
+   "variant:change" event, it never touches the variant picker itself.
+
+   Sending: a "Personal Styling Request" event goes to Klaviyo (client API,
+   public key only) with the email, phone, the bags viewed and colors tried
+   in this visit, and the exact consent wording + time. The person is NOT
+   subscribed to email/SMS marketing: the consent is only to be contacted
+   about the styling request. In Klaviyo the profile also gets the property
+   "Personal Styling Request" (date), which a segment/flow can use. */
 (function () {
   var KEY_SUBMITTED = 'pm_consult_submitted';
+  var STORE = 'pm_consult_visit';
+  var THRESHOLD = 3;
+  var HISTORY_MAX = 20;
+  var METALS = ['gold', 'silver', 'oro', 'argento', 'rose gold', 'oro rosa', 'gunmetal', 'canna di fucile', 'bronze', 'bronzo', 'black', 'nero'];
 
-  /* Shared by the pop-up form and the "Talk to a stylist" page form. */
+  /* ---------- per-visit storage ---------- */
+  var visit = {};
+  function load() {
+    try { visit = JSON.parse(window.sessionStorage.getItem(STORE) || '{}') || {}; } catch (e) { visit = {}; }
+    visit.products = visit.products || [];   /* product ids opened (for the trigger) */
+    visit.viewed = visit.viewed || [];       /* [{ title, url }] for the request */
+    visit.tried = visit.tried || [];         /* ["Bag: Color"] for the request */
+    visit.colors = visit.colors || 0;        /* color switches (for the trigger) */
+  }
+  function save() {
+    try { window.sessionStorage.setItem(STORE, JSON.stringify(visit)); } catch (e) {}
+  }
+  function hasSubmitted() {
+    try { return !!window.localStorage.getItem(KEY_SUBMITTED); } catch (e) { return false; }
+  }
+  load();
+
+  /* ---------- form: validate + send to Klaviyo ---------- */
   function validate(form, scope) {
     var email = form.elements.email.value.trim();
     var phone = form.elements.phone.value.trim();
@@ -27,36 +58,116 @@
       if (el) el.hidden = !errors[k];
       if (errors[k]) ok = false;
     });
-    return ok ? { email: email, phone: phone, consent: consent } : null;
+    var sendError = scope.querySelector('[data-pm-consult-error="send"]');
+    if (sendError) sendError.hidden = true;
+    return ok ? { email: email, phone: phone } : null;
   }
 
-  /* Not connected to Klaviyo yet: nothing is sent anywhere. Hook the list
-     subscription in here (or listen for this event) when it's time. */
-  function submitted(data, scope, extra) {
-    var text = scope.querySelector('[data-pm-consult-consent-text]');
-    var detail = {
-      email: data.email,
-      phone: data.phone,
-      consent: data.consent,
+  /* Klaviyo only accepts phone numbers in international format (+39...).
+     Anything we can't safely convert is still sent, just as a plain
+     property instead of the profile's phone field. */
+  function toE164(phone) {
+    var p = phone.replace(/[\s().\-\/]/g, '');
+    if (p.indexOf('00') === 0) p = '+' + p.slice(2);
+    if (p.charAt(0) !== '+' && /^3\d{8,9}$/.test(p)) p = '+39' + p; /* Italian mobile */
+    return /^\+[1-9]\d{7,14}$/.test(p) ? p : null;
+  }
+
+  function companyId(scope) {
+    return (window.theme && theme.settings && theme.settings.klaviyoCompanyId) ||
+      scope.getAttribute('data-klaviyo-company') ||
+      (scope.querySelector('[data-klaviyo-company]') || { getAttribute: function () { return null; } }).getAttribute('data-klaviyo-company');
+  }
+
+  function postEvent(id, profile, properties) {
+    return fetch('https://a.klaviyo.com/client/events/?company_id=' + encodeURIComponent(id), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/vnd.api+json',
+        'revision': '2024-10-15'
+      },
+      body: JSON.stringify({
+        data: {
+          type: 'event',
+          attributes: {
+            properties: properties,
+            metric: { data: { type: 'metric', attributes: { name: 'Personal Styling Request' } } },
+            profile: { data: { type: 'profile', attributes: profile } }
+          }
+        }
+      })
+    }).then(function (res) { return res.ok; });
+  }
+
+  function send(data, scope, extra) {
+    load();
+    var id = companyId(scope);
+    if (!id || !window.fetch) return Promise.resolve(false);
+    var textEl = scope.querySelector('[data-pm-consult-consent-text]');
+    var now = new Date().toISOString();
+    var language = (document.documentElement.lang || '').slice(0, 2);
+    var properties = {
+      Source: extra.source,
+      Reason: extra.reason || null,
+      Product: extra.product || null,
+      ProductURL: extra.productUrl || null,
+      ViewedProducts: visit.viewed.map(function (p) { return p.title; }),
+      ViewedProductURLs: visit.viewed.map(function (p) { return p.url; }),
+      ColorsTried: visit.tried.slice(),
+      Phone: data.phone,
+      Language: language,
+      PageURL: window.location.href.split('#')[0],
       /* GDPR proof of consent: exact wording shown and when it was given */
-      consentText: text ? text.textContent : '',
-      consentAt: new Date().toISOString(),
-      locale: document.documentElement.lang || null
+      ConsentText: textEl ? textEl.textContent.replace(/\s+/g, ' ').trim() : '',
+      ConsentGivenAt: now
     };
-    Object.keys(extra || {}).forEach(function (k) { detail[k] = extra[k]; });
-    document.dispatchEvent(new CustomEvent('pm:consult:submit', { detail: detail }));
-    try { window.localStorage.setItem(KEY_SUBMITTED, String(Date.now())); } catch (e) {}
+    var profileProps = {
+      'Personal Styling Request': now,
+      'Personal Styling Phone': data.phone,
+      'Personal Styling Language': language
+    };
+    var profile = { email: data.email, properties: profileProps };
+    var e164 = toE164(data.phone);
+    if (e164) profile.phone_number = e164;
+
+    return postEvent(id, profile, properties).then(function (ok) {
+      if (ok || !e164) return ok;
+      /* Klaviyo rejected the phone number: send again without it. */
+      delete profile.phone_number;
+      return postEvent(id, profile, properties);
+    }).catch(function () { return false; }).then(function (ok) {
+      if (ok) {
+        try { window.localStorage.setItem(KEY_SUBMITTED, now); } catch (e) {}
+        document.dispatchEvent(new CustomEvent('pm:consult:submit', { detail: { source: extra.source } }));
+      }
+      return ok;
+    });
   }
 
-  /* "Talk to a stylist" page (sections/pm-stylist.liquid) */
+  function handleSubmit(form, scope, extraFn, onDone) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var data = validate(form, scope);
+      if (!data) return;
+      var button = form.querySelector('[type="submit"]');
+      if (button) button.disabled = true;
+      send(data, scope, extraFn()).then(function (ok) {
+        if (button) button.disabled = false;
+        if (ok) { onDone(); return; }
+        var err = scope.querySelector('[data-pm-consult-error="send"]');
+        if (err) err.hidden = false;
+      });
+    });
+  }
+
+  /* ---------- "Talk to a stylist" page ---------- */
   var pageForm = document.querySelector('[data-pm-stylist-form]');
   if (pageForm) {
-    var pageScope = pageForm.closest('.pm-stylist') || document;
-    pageForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var data = validate(pageForm, pageScope);
-      if (!data) return;
-      submitted(data, pageScope, { reason: 'page', product: null });
+    var pageScope = pageForm.closest('.pm-stylist') || document.body;
+    handleSubmit(pageForm, pageScope, function () {
+      return { source: 'Talk to a stylist page', reason: 'Page' };
+    }, function () {
       pageForm.hidden = true;
       var thanks = pageScope.querySelector('[data-pm-stylist-thanks]');
       if (thanks) thanks.hidden = false;
@@ -64,6 +175,7 @@
     return; /* no pop-up on the stylist page itself */
   }
 
+  /* ---------- pop-up ---------- */
   var root = document.querySelector('[data-pm-consult]');
   if (!root) return;
   var backdrop = document.querySelector('[data-pm-consult-backdrop]');
@@ -71,36 +183,18 @@
     backdrop.addEventListener('click', function () { hide(); });
   }
 
-  var KEY_DONE = 'pm_consult_done';
-  var KEY_PRODUCTS = 'pm_consult_products';
-  var KEY_COLORS = 'pm_consult_colors';
-  var THRESHOLD = 3;
-  var METALS = ['gold', 'silver', 'oro', 'argento', 'rose gold', 'oro rosa', 'gunmetal', 'canna di fucile', 'bronze', 'bronzo', 'black', 'nero'];
-
-  var STORE = 'pm_consult_visit';
-  var visit = {};
-  function load() {
-    try { visit = JSON.parse(window.sessionStorage.getItem(STORE) || '{}') || {}; } catch (e) { visit = {}; }
-  }
-  function save() {
-    try { window.sessionStorage.setItem(STORE, JSON.stringify(visit)); } catch (e) {}
-  }
-  function get(key) {
-    if (key === KEY_DONE) {
-      try { if (window.localStorage.getItem(KEY_SUBMITTED)) return '1'; } catch (e) {}
-    }
-    return visit[key] == null ? null : visit[key];
-  }
-  function set(key, val) { load(); visit[key] = val; save(); }
-  load();
-
   var forced = (window.location.search.match(/[?&]pm-consult=(models|colors)/) || [])[1];
   var scheduled = false;
 
   function show(reason) {
-    if (scheduled || (!forced && get(KEY_DONE))) return;
+    if (scheduled) return;
+    if (!forced) {
+      load();
+      if (visit.done || hasSubmitted()) return;
+      visit.done = 1;
+      save();
+    }
     scheduled = true;
-    if (!forced) set(KEY_DONE, '1');
     root.querySelectorAll('[data-pm-consult-reason]').forEach(function (el) {
       el.hidden = el.getAttribute('data-pm-consult-reason') !== reason;
     });
@@ -168,43 +262,29 @@
     if (e.target.closest('[data-pm-consult-open-form]')) {
       step('form');
       var email = root.querySelector('input[name="email"]');
-      if (email && window.matchMedia('(min-width: 769px)').matches) email.focus();
+      if (email && desktop.matches) email.focus();
     }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && root.classList.contains('is-visible')) hide();
   });
 
-  var form = root.querySelector('form');
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var data = validate(form, root);
-    if (!data) return;
-    submitted(data, root, {
-      reason: root.getAttribute('data-reason'),
-      product: root.getAttribute('data-product-title') || null,
-      listId: root.getAttribute('data-klaviyo-list-id') || null
-    });
+  var productTitle = root.getAttribute('data-product-title') || '';
+  var productUrl = root.getAttribute('data-product-url') || '';
+
+  handleSubmit(root.querySelector('form'), root, function () {
+    var reason = root.getAttribute('data-reason');
+    return {
+      source: 'Pop-up',
+      reason: reason === 'colors' ? 'Colors' : 'Models',
+      product: productTitle || null,
+      productUrl: productUrl ? window.location.origin + productUrl : null
+    };
+  }, function () {
     step('thanks');
     window.setTimeout(hide, 5000);
   });
 
-  if (forced) { show(forced); return; }
-  if (get(KEY_DONE)) return;
-
-  /* Product pages opened */
-  var productId = root.getAttribute('data-product-id');
-  if (productId) {
-    var seen = [];
-    try { seen = JSON.parse(get(KEY_PRODUCTS) || '[]') || []; } catch (e) { seen = []; }
-    if (seen.indexOf(productId) === -1) {
-      seen.push(productId);
-      set(KEY_PRODUCTS, JSON.stringify(seen));
-    }
-    if (seen.length >= THRESHOLD) show('models');
-  }
-
-  /* Color switches. A Gold/Silver-only option is the hardware, not a color. */
   function isHardwareGroup(group) {
     var inputs = group ? group.querySelectorAll('input[type="radio"]') : [];
     if (!inputs.length) return false;
@@ -217,17 +297,38 @@
     return allMetal && hasGoldSilver;
   }
 
+  /* ---------- this product page: remember it, maybe trigger ---------- */
+  var productId = root.getAttribute('data-product-id');
+  if (productId) {
+    load();
+    if (visit.products.indexOf(productId) === -1) visit.products.push(productId);
+    var already = visit.viewed.some(function (p) { return p.title === productTitle; });
+    if (productTitle && !already && visit.viewed.length < HISTORY_MAX) {
+      visit.viewed.push({ title: productTitle, url: productUrl ? window.location.origin + productUrl : '' });
+    }
+    save();
+  }
+
+  if (forced) {
+    show(forced);
+  } else if (productId && visit.products.length >= THRESHOLD) {
+    show('models');
+  }
+
+  /* ---------- color switches. A Gold/Silver-only option is the hardware ---------- */
   var lastColor = {};
   document.addEventListener('variant:change', function (e) {
-    if (get(KEY_DONE)) return;
     var d = e.detail || {};
     if (!d.index || d.value == null) return;
     var group = document.querySelector('.variant-input-wrap[data-index="' + d.index + '"]');
     if (isHardwareGroup(group)) return;
     if (lastColor[d.index] === d.value) return;
     lastColor[d.index] = d.value;
-    var count = (parseInt(get(KEY_COLORS), 10) || 0) + 1;
-    set(KEY_COLORS, String(count));
-    if (count >= THRESHOLD) show('colors');
+    load();
+    var label = (productTitle ? productTitle + ': ' : '') + d.value;
+    if (visit.tried.indexOf(label) === -1 && visit.tried.length < HISTORY_MAX) visit.tried.push(label);
+    visit.colors += 1;
+    save();
+    if (visit.colors >= THRESHOLD) show('colors');
   });
 })();
