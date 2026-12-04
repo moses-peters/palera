@@ -2746,8 +2746,8 @@
     },
     "consult": {
       "close": "Chiudi",
-      "title_models": "Difficile scegliere tra i modelli?",
-      "title_colors": "Difficile scegliere tra i colori?",
+      "title_models": "Tra un modello e l'altro?",
+      "title_colors": "Tra un colore e l'altro?",
       "text": "Lasciati consigliare da uno dei nostri stylist.",
       "button": "Parla con uno stylist",
       "form_title": "Parla con uno stylist",
