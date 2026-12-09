@@ -5,8 +5,27 @@
     assign related_collection = recommendations
   endif
 
-  assign complementary_products = product.metafields.shopify--discovery--product_recommendation.complementary_products.value
 -%}
+
+{%- comment -%}
+  Hand-picked pairings now live in the theme (snippets/pm-you-may-also-like.liquid),
+  copied from the Search & Discovery app before it was removed on Dec 9 2026.
+  The snippet gives product IDs; the matching products are looked up in the
+  "all" collection (paginated so it is not capped at 50 products).
+{%- endcomment -%}
+{%- capture pm_pair_ids -%}{%- render 'pm-you-may-also-like', product_id: product.id -%}{%- endcapture -%}
+{%- assign pm_pair_ids = pm_pair_ids | strip -%}
+{%- assign complementary_products = '' | split: '' -%}
+{%- if pm_pair_ids != blank -%}
+  {%- assign pm_pair_list = pm_pair_ids | split: ',' -%}
+  {%- paginate collections.all.products by 250 -%}
+    {%- for pm_pair_id in pm_pair_list -%}
+      {%- assign pm_pair_num = pm_pair_id | strip | plus: 0 -%}
+      {%- assign pm_pair_match = collections.all.products | where: 'id', pm_pair_num -%}
+      {%- assign complementary_products = complementary_products | concat: pm_pair_match -%}
+    {%- endfor -%}
+  {%- endpaginate -%}
+{%- endif -%}
 
 {%- comment -%}
   This used to be wrapped in Shopify's stock <product-recommendations>
@@ -48,8 +67,7 @@
     {%- assign display_products = collections.all.products -%}
   {%- endunless -%}
   {%- comment -%}
-    Complementary products, set per-product in the Search & Discovery
-    app (Admin > Apps > Search & Discovery > Recommendations), take
+    Hand-picked pairings (pm-you-may-also-like snippet, see top), take
     priority over both Shopify's generic "related" engine and the
     Shop All fallback above -- a merchant's deliberate pairing beats
     an algorithm's guess or a plain grab-bag. Falls through to

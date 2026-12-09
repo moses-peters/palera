@@ -11,20 +11,50 @@
     {%- render 'predictive-search', context: 'search-page' -%}
 
     {%- if search.performed -%}
+      {%- comment -%}
+        Products whose name matches the search are shown first (see
+        snippets/pm-search-name-matches.liquid), on page 1, unless a filter
+        or a price sort is in use. On every page they are left out of
+        Shopify's own results so they don't show twice.
+      {%- endcomment -%}
+      {%- assign pm_lead_products = '' | split: '' -%}
+      {%- assign pm_lead_ids = '' -%}
+      {%- assign pm_filters_active = false -%}
+      {%- for pm_filter in search.filters -%}
+        {%- if pm_filter.active_values.size > 0 or pm_filter.min_value.value != nil or pm_filter.max_value.value != nil -%}
+          {%- assign pm_filters_active = true -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- unless pm_filters_active or search.sort_by contains 'price' -%}
+        {%- capture pm_lead_ids -%}{%- render 'pm-search-name-matches', terms: search.terms -%}{%- endcapture -%}
+        {%- assign pm_lead_ids = pm_lead_ids | strip -%}
+        {%- assign pm_lead_list = pm_lead_ids | split: ',' -%}
+        {%- for pm_lead_id in pm_lead_list -%}
+          {%- assign pm_lead_num = pm_lead_id | plus: 0 -%}
+          {%- assign pm_lead_match = collections.all.products | where: 'id', pm_lead_num -%}
+          {%- assign pm_lead_products = pm_lead_products | concat: pm_lead_match -%}
+        {%- endfor -%}
+        {%- assign pm_lead_ids = ',' | append: pm_lead_ids -%}
+      {%- endunless -%}
+
       <hr class="hr--medium">
 
       <div class="section-header">
-        {%- if search.results_count == 0 -%}
+        {%- if search.results_count == 0 and pm_lead_products.size == 0 -%}
           <p>
             {{ 'general.search.no_results_html' | t: terms: search.terms | replace: '*', '' }}
           </p>
         {%- endif -%}
       </div>
 
-      {%- if search.results_count != 0 -%}
+      {%- if search.results_count != 0 or pm_lead_products.size > 0 -%}
 
         {%- assign paginate_by = section.settings.per_row | times: section.settings.rows_per_page -%}
         {%- paginate search.results by paginate_by -%}
+        {%- assign pm_lead_page_products = '' | split: '' -%}
+        {%- if paginate.current_page == 1 -%}
+          {%- assign pm_lead_page_products = pm_lead_products -%}
+        {%- endif -%}
 
         <div id="CollectionAjaxContent" class="grid grid--uniform" data-scroll-to>
 
@@ -47,8 +77,10 @@
               enable_sort: true,
               enable_collection_count: true,
               per_row: section.settings.per_row,
-              mobile_flush_grid: section.settings.mobile_flush_grid
-              quick_shop_enable: settings.quick_shop_enable
+              mobile_flush_grid: section.settings.mobile_flush_grid,
+              quick_shop_enable: settings.quick_shop_enable,
+              lead_products: pm_lead_page_products,
+              lead_ids: pm_lead_ids
             %}
 
             {%- if paginate.pages > 1 -%}

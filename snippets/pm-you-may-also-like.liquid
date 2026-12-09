@@ -1,0 +1,156 @@
+{%- comment -%}
+  "You may also like" pairings, one line per product (used by
+  sections/product-recommendations.liquid). Copied on Dec 9 2026 from the
+  pairings that were set in the Search & Discovery app before it was removed.
+
+  Products are matched by product ID (not handle), so it works the same on
+  the English and Italian store. To change a pairing, edit the IDs after
+  "when"; the handles in the comment on each line are only there to read.
+  Outputs a comma-separated list of product IDs, in display order.
+{%- endcomment -%}
+{%- liquid
+  assign pm_pid = product_id | append: ''
+  case pm_pid
+    # amalfi -> diamond-maxi-roma, diamond-amalfi, diamond-maxi-roma-lock, diamond-mini-roma, diamond-santorini, maxi-roma
+    when '10673034625371'
+      echo '8503763992923,10712509284699,10610411503963,8502783541595,8500472775003,9827177890139'
+    # amelia-bag -> amelia-wood-crystal, capri-bag, clutch-edge-short, crystal-pouch, diamond-roma-belt-u, micro-long
+    when '9830979502427'
+      echo '9826649899355,9827075981659,10611617038683,10083438854491,10344349237595,10673059365211'
+    # amelia-wood-crystal -> amelia-bag, clutch-edge-airpod, clutch-micro-bag, clutch-mini, phone-holder, roma-belt-u
+    when '9826649899355'
+      echo '9830979502427,10611571130715,9589992849755,10339370434907,10673073586523,9826510602587'
+    # belt -> capri-baby, clutch-edge-airpod, crystal-wallet, diamond-mini-roma, maxi-roma, necklace-agate-heart
+    when '9581277675867'
+      echo '10339293823323,10611571130715,9876717011291,8502783541595,9827177890139,9830513279323'
+    # capri-baby -> capri-baby-wood, capri-bag, clutch-edge-airpod-wood-crystal, clutch-micro-bag, siracusa, amalfi
+    when '10339293823323'
+      echo '10339301032283,9827075981659,10611593347419,9589992849755,10673087480155,10673034625371'
+    # capri-baby-wood -> capri-baby, clutch-edge-airpod-wood-crystal, clutch-wood-crystal, crystal-pouch-wood, diamond-amalfi, hobo-wood-bag
+    when '10339301032283'
+      echo '10339293823323,10611593347419,9826805252443,10611719143771,10712509284699,10335204016475'
+    # capri-bag -> capri-baby, diamond-roma-belt-u, micro-long, mini-roma, siracusa, wallet-chain
+    when '9827075981659'
+      echo '10339293823323,10344349237595,10673059365211,7872641040623,10673087480155,10339407724891'
+    # clutch-edge-airpod -> clutch-edge-airpod-wood-crystal, diamond-mini-roma, wallet-chain, diamond-roma-belt-u
+    when '10611571130715'
+      echo '10611593347419,8502783541595,10339407724891,10344349237595'
+    # clutch-edge-airpod-wood-crystal -> capri-baby, clutch-edge-airpod, clutch-mini-wood-crystal, crystal-pouch, wallet-chain
+    when '10611593347419'
+      echo '10339293823323,10611571130715,10083433808219,10083438854491,10339407724891'
+    # clutch-edge-long -> clutch-edge-short, clutch-micro-bag, clutch-mini, diamond-amalfi, diamond-mini-roma, micro-long
+    when '9830404194651'
+      echo '10611617038683,9589992849755,10339370434907,10712509284699,8502783541595,10673059365211'
+    # clutch-edge-short -> clutch-micro-bag, clutch-mini, clutch-wood-crystal, siracusa, clutch-edge-long, micro-long
+    when '10611617038683'
+      echo '9589992849755,10339370434907,9826805252443,10673087480155,9830404194651,10673059365211'
+    # clutch-micro-bag -> capri-baby, clutch-edge-airpod, clutch-edge-short, clutch-mini, diamond-mini-roma, wallet-chain
+    when '9589992849755'
+      echo '10339293823323,10611571130715,10611617038683,10339370434907,8502783541595,10339407724891'
+    # clutch-mini -> clutch-mini-wood-crystal, capri-baby, clutch-edge-airpod, clutch-edge-short, clutch-micro-bag, clutch-wood-crystal
+    when '10339370434907'
+      echo '10083433808219,10339293823323,10611571130715,10611617038683,9589992849755,9826805252443'
+    # clutch-mini-wood-crystal -> clutch-mini, capri-baby-wood, capri-bag, clutch-edge-airpod-wood-crystal, crystal-wallet
+    when '10083433808219'
+      echo '10339370434907,10339301032283,9827075981659,10611593347419,9876717011291'
+    # clutch-wood-crystal -> clutch-edge-short, clutch-micro-bag, clutch-mini-wood-crystal, crystal-wallet, diamond-maxi-roma, mini-roma
+    when '9826805252443'
+      echo '10611617038683,9589992849755,10083433808219,9876717011291,8503763992923,7872641040623'
+    # crystal-pouch -> crystal-pouch-wood, crystal-pouch-long, diamond-maxi-roma, crystal-wallet, maxi-crystal-wood-pouch, siracusa
+    when '10083438854491'
+      echo '10611719143771,10673047208283,8503763992923,9876717011291,10339402056027,10673087480155'
+    # crystal-pouch-long -> crystal-pouch, maxi-crystal-wood-pouch, diamond-maxi-roma, maxi-roma-lock, santorini-lock, siracusa
+    when '10673047208283'
+      echo '10083438854491,10339402056027,8503763992923,8881478435163,9827113730395,10673087480155'
+    # crystal-pouch-wood -> crystal-pouch, crystal-pouch-long, maxi-crystal-wood-pouch, crystal-wallet, diamond-maxi-roma, mini-roma
+    when '10611719143771'
+      echo '10083438854491,10673047208283,10339402056027,9876717011291,8503763992923,7872641040623'
+    # crystal-wallet -> wallet-chain, crystal-wallet-wood, siracusa, clutch-mini, amalfi, clutch-edge-airpod
+    when '9876717011291'
+      echo '10339407724891,10339387179355,10673087480155,10339370434907,10673034625371,10611571130715'
+    # crystal-wallet-wood -> wallet-chain, crystal-wallet, siracusa, mini-milano-n2, clutch-mini, phone-holder
+    when '10339387179355'
+      echo '10339407724891,9876717011291,10673087480155,8547707683163,10339370434907,10673073586523'
+    # diamond-amalfi -> amalfi, diamond-maxi-roma, diamond-santorini, santorini-lock, siracusa, belt
+    when '10712509284699'
+      echo '10673034625371,8503763992923,8500472775003,9827113730395,10673087480155,9581277675867'
+    # diamond-maxi-roma -> diamond-maxi-roma-lock, maxi-roma, amalfi, santorini, clutch-micro-bag
+    when '8503763992923'
+      echo '10610411503963,9827177890139,10673034625371,7876253384943,9589992849755'
+    # diamond-maxi-roma-lock -> diamond-maxi-roma, maxi-roma, santorini-lock, mini-roma, diamond-amalfi, crystal-wallet
+    when '10610411503963'
+      echo '8503763992923,9827177890139,9827113730395,7872641040623,10712509284699,9876717011291'
+    # diamond-mini-roma -> mini-roma, amalfi, diamond-santorini, maxi-roma, santorini
+    when '8502783541595'
+      echo '7872641040623,10673034625371,8500472775003,9827177890139,7876253384943'
+    # diamond-roma-belt-u -> roma-belt-u, clutch-edge-airpod, clutch-edge-short, clutch-micro-bag, micro-long
+    when '10344349237595'
+      echo '9826510602587,10611571130715,10611617038683,9589992849755,10673059365211'
+    # diamond-santorini -> santorini, amalfi, diamond-mini-roma, maxi-roma, micro-long, siracusa
+    when '8500472775003'
+      echo '7876253384943,10673034625371,8502783541595,9827177890139,10673059365211,10673087480155'
+    # hobo-wood-bag -> amelia-wood-crystal, maxi-crystal-wood-pouch, wallet-chain, diamond-amalfi, diamond-santorini, micro-long
+    when '10335204016475'
+      echo '9826649899355,10339402056027,10339407724891,10712509284699,8500472775003,10673059365211'
+    # maxi-crystal-wood-pouch -> crystal-pouch, crystal-pouch-wood, crystal-pouch-long, diamond-santorini, crystal-wallet-wood, hobo-wood-bag
+    when '10339402056027'
+      echo '10083438854491,10611719143771,10673047208283,8500472775003,10339387179355,10335204016475'
+    # maxi-roma -> diamond-maxi-roma, diamond-maxi-roma-lock, maxi-roma-lock, amalfi, santorini, maxi-crystal-wood-pouch
+    when '9827177890139'
+      echo '8503763992923,10610411503963,8881478435163,10673034625371,7876253384943,10339402056027'
+    # maxi-roma-lock -> diamond-maxi-roma, diamond-maxi-roma-lock, maxi-roma, santorini, amalfi
+    when '8881478435163'
+      echo '8503763992923,10610411503963,9827177890139,7876253384943,10673034625371'
+    # micro-long -> amelia-bag, capri-bag, clutch-edge-short, diamond-maxi-roma-lock, diamond-roma-belt-u, phone-holder
+    when '10673059365211'
+      echo '9830979502427,9827075981659,10611617038683,10610411503963,10344349237595,10673073586523'
+    # mini-milano-n2 -> crystal-pouch, mini-roma, wallet-chain, diamond-amalfi
+    when '8547707683163'
+      echo '10083438854491,7872641040623,10339407724891,10712509284699'
+    # mini-roma -> diamond-mini-roma, crystal-pouch, maxi-roma, mini-milano-n2, amalfi
+    when '7872641040623'
+      echo '8502783541595,10083438854491,9827177890139,8547707683163,10673034625371'
+    # mini-roma-uae -> diamond-mini-roma, mini-roma, santorini, siracusa, maxi-roma
+    when '9615109914971'
+      echo '8502783541595,7872641040623,7876253384943,10673087480155,9827177890139'
+    # mirage-multi-necklace -> mirage-necklace-crystal, necklace-agate-heart, necklace-crystal, crystal-pouch-wood, wallet-chain
+    when '8756813168987'
+      echo '8756789969243,9830513279323,9827239756123,10611719143771,10339407724891'
+    # mirage-necklace -> mirage-multi-necklace, necklace-agate, necklace-crystal-heart, wallet-chain, clutch-edge-airpod, capri-baby
+    when '9830521766235'
+      echo '8756813168987,9830517670235,9830504169819,10339407724891,10611571130715,10339293823323'
+    # mirage-necklace-crystal -> mirage-multi-necklace, necklace-agate-heart, necklace-crystal, capri-baby, clutch-edge-airpod, crystal-wallet
+    when '8756789969243'
+      echo '8756813168987,9830513279323,9827239756123,10339293823323,10611571130715,9876717011291'
+    # necklace-agate -> capri-baby, mirage-multi-necklace, mirage-necklace-crystal, necklace-agate-heart, necklace-crystal, wallet-chain
+    when '9830517670235'
+      echo '10339293823323,8756813168987,8756789969243,9830513279323,9827239756123,10339407724891'
+    # necklace-agate-heart -> mirage-multi-necklace, mirage-necklace-crystal, necklace-agate, necklace-crystal-heart, wallet-chain, siracusa
+    when '9830513279323'
+      echo '8756813168987,8756789969243,9830517670235,9830504169819,10339407724891,10673087480155'
+    # necklace-crystal -> mirage-necklace, mirage-necklace-crystal, necklace-agate-heart, wallet-chain, belt
+    when '9827239756123'
+      echo '9830521766235,8756789969243,9830513279323,10339407724891,9581277675867'
+    # necklace-crystal-heart -> belt, mirage-multi-necklace, mirage-necklace-crystal, necklace-agate-heart, necklace-crystal, wallet-chain
+    when '9830504169819'
+      echo '9581277675867,8756813168987,8756789969243,9830513279323,9827239756123,10339407724891'
+    # phone-holder -> capri-bag, micro-long, clutch-edge-short, clutch-micro-bag, santorini, roma-belt-u
+    when '10673073586523'
+      echo '9827075981659,10673059365211,10611617038683,9589992849755,7876253384943,9826510602587'
+    # roma-belt-u -> diamond-roma-belt-u, capri-bag, clutch-edge-long, clutch-micro-bag, diamond-maxi-roma
+    when '9826510602587'
+      echo '10344349237595,9827075981659,9830404194651,9589992849755,8503763992923'
+    # santorini -> amalfi, capri-baby, diamond-santorini, santorini-lock, diamond-maxi-roma, siracusa
+    when '7876253384943'
+      echo '10673034625371,10339293823323,8500472775003,9827113730395,8503763992923,10673087480155'
+    # santorini-lock -> diamond-santorini, santorini, diamond-amalfi, diamond-mini-roma, siracusa, crystal-pouch-long
+    when '9827113730395'
+      echo '8500472775003,7876253384943,10712509284699,8502783541595,10673087480155,10673047208283'
+    # siracusa -> wallet-chain, crystal-pouch, diamond-amalfi, diamond-santorini, micro-long, crystal-pouch-long
+    when '10673087480155'
+      echo '10339407724891,10083438854491,10712509284699,8500472775003,10673059365211,10673047208283'
+    # wallet-chain -> crystal-wallet, crystal-wallet-wood, diamond-santorini, clutch-edge-airpod, diamond-mini-roma
+    when '10339407724891'
+      echo '9876717011291,10339387179355,8500472775003,10611571130715,8502783541595'
+  endcase
+-%}

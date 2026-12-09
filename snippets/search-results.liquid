@@ -1,7 +1,37 @@
 {% liquid
   assign resources = predictive_search.resources
+
+  # Products whose name matches the search go first (snippets/pm-search-name-matches.liquid),
+  # then Shopify's own suggestions, without repeats, up to 6 in total.
+  assign pm_pred_products = '' | split: ''
+  assign pm_pred_seen = ','
+  capture pm_pred_ids
+    render 'pm-search-name-matches', terms: predictive_search.terms
+  endcapture
+  assign pm_pred_list = pm_pred_ids | strip | split: ','
+  for pm_pred_id in pm_pred_list
+    assign pm_pred_num = pm_pred_id | plus: 0
+    assign pm_pred_match = collections.all.products | where: 'id', pm_pred_num
+    assign pm_pred_products = pm_pred_products | concat: pm_pred_match
+  endfor
+  if resources.products.size > 0
+    assign pm_pred_products = pm_pred_products | concat: resources.products
+  endif
+  assign pm_products = '' | split: ''
+  for pm_pred_product in pm_pred_products
+    if pm_products.size >= 6
+      break
+    endif
+    assign pm_pred_key = ',' | append: pm_pred_product.id | append: ','
+    unless pm_pred_seen contains pm_pred_key
+      assign pm_pred_seen = pm_pred_seen | append: pm_pred_product.id | append: ','
+      assign pm_pred_one = pm_pred_products | where: 'id', pm_pred_product.id | slice: 0
+      assign pm_products = pm_products | concat: pm_pred_one
+    endunless
+  endfor
+
   assign columnCount = resources.queries.size | plus: resources.pages.size | plus: resources.articles.size | plus: resources.collections.size
-  assign totalCount = resources.queries.size | plus: resources.pages.size | plus: resources.articles.size | plus: resources.collections.size | plus: resources.products.size
+  assign totalCount = resources.queries.size | plus: resources.pages.size | plus: resources.articles.size | plus: resources.collections.size | plus: pm_products.size
 %}
 
 {%- if predictive_search.performed -%}
@@ -75,13 +105,13 @@
       </div>
 
       <div class="results__group-2">
-        {%- if predictive_search.resources.products.size > 0 -%}
+        {%- if pm_products.size > 0 -%}
           <div class="results results--products">
             <h3 class="h4" id="predictive-search-products">
               {{ 'general.search.products' | t }}
             </h3>
             <ul role="listbox" aria-labelledby="predictive-search-products">
-              {%- for product in predictive_search.resources.products -%}
+              {%- for product in pm_products -%}
                 <li role="option">
                   <div class="pm-search-result-tile">
                     <a href="{{ product.url }}">

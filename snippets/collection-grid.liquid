@@ -69,7 +69,24 @@ Snippet Arguments
   </div>
 
   <div class="grid grid--uniform{% if mobile_flush_grid %} small--grid--flush{% endif %}"{% unless enable_collection_count %} data-scroll-to{% endunless %}>
+    {%- comment -%}
+      Search only: lead_products (name matches, page 1 only) go first, and are
+      skipped in the normal results via lead_ids (",id,id,").
+    {%- endcomment -%}
+    {%- if lead_products.size > 0 -%}
+      {%- for lead_product in lead_products -%}
+        {%- render 'product-grid-item',
+          product: lead_product,
+          per_row: per_row,
+          quick_shop_enable: quick_shop_enable
+        -%}
+      {%- endfor -%}
+    {%- endif -%}
     {%- for item in items -%}
+      {%- if item.object_type == 'product' and lead_ids != blank -%}
+        {%- assign pm_item_key = ',' | append: item.id | append: ',' -%}
+        {%- if lead_ids contains pm_item_key -%}{%- continue -%}{%- endif -%}
+      {%- endif -%}
       {%- if item.object_type == 'product' -%}
         {%- render 'product-grid-item',
           product: item,

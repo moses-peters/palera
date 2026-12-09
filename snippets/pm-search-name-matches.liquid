@@ -1,0 +1,44 @@
+{%- comment -%}
+  Products whose NAME matches the search, best match first. Added Dec 9 2026
+  because Shopify's own ranking put unrelated bags above the named product
+  (e.g. "mini roma" showed Mini Milano N2 and Crystal Pouch first).
+
+  Order: name is exactly the search, then name contains the search as typed,
+  then (searches of 2+ words) name contains every word. Within each group the
+  "all" collection order is kept. Searches shorter than 3 letters match nothing.
+  Note: collections.all.products is not paginated here (search pages already
+  paginate), so it looks at the first 50 products of the store.
+
+  Usage: capture the output; it is a comma-separated list of product IDs.
+    {%- capture ids -%}{% render 'pm-search-name-matches', terms: search.terms %}{%- endcapture -%}
+{%- endcomment -%}
+{%- liquid
+  assign pm_q = terms | downcase | remove: '"' | remove: '*' | strip
+  assign pm_words = pm_q | split: ' '
+  assign pm_q = pm_words | join: ' '
+  assign pm_t1 = ''
+  assign pm_t2 = ''
+  assign pm_t3 = ''
+  if pm_q.size >= 3
+    for pm_p in collections.all.products
+      assign pm_title = pm_p.title | downcase | strip
+      if pm_title == pm_q
+        assign pm_t1 = pm_t1 | append: pm_p.id | append: ','
+      elsif pm_title contains pm_q
+        assign pm_t2 = pm_t2 | append: pm_p.id | append: ','
+      elsif pm_words.size > 1
+        assign pm_all_words = true
+        for pm_w in pm_words
+          unless pm_title contains pm_w
+            assign pm_all_words = false
+            break
+          endunless
+        endfor
+        if pm_all_words
+          assign pm_t3 = pm_t3 | append: pm_p.id | append: ','
+        endif
+      endif
+    endfor
+  endif
+  echo pm_t1 | append: pm_t2 | append: pm_t3
+-%}
