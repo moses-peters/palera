@@ -7,7 +7,6 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     {%- comment -%} Viewport must come before the product photo preload below, or phones pick the preload size as if the screen were desktop width. {%- endcomment -%}
- {%- render 'ecom_header' -%}
 
     {%- comment -%}
       Preload the first product photo with the same srcset and sizes as
@@ -144,7 +143,7 @@
       };
     </script>
 
-    {%- if tinyscript -%}{{ content_for_header }}{%- else -%}{% render 'tiny-script-control' %}{%- endif -%}
+    {{ content_for_header }}
     {% render 'cookie-consent' %}
 
     <script src="{{ 'vendor-scripts-v11.js' | asset_url | split: '?' | first }}" defer="defer"></script>
@@ -555,8 +554,6 @@
     {% if request.design_mode %}
       <script src="https://api.archetypethemes.co/design-mode.js" defer="defer"></script>
     {% endif %}
-    {% include 'wiser' %}
-    {% include 'wiser_popup' %}
     {% if template == 'index' %}
       <script type="application/ld+json">
       {
@@ -676,5 +673,5 @@
       </div>
     </template>
     {{ 'tiny-img-link-preloader.js' | asset_url | script_tag }}
-  {%- render "ecom_footer"-%}</body>
+</body>
 </html>
