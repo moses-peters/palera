@@ -13,7 +13,7 @@
     {%- capture ids -%}{% render 'pm-search-name-matches', terms: search.terms %}{%- endcapture -%}
 {%- endcomment -%}
 {%- liquid
-  assign pm_q = terms | downcase | remove: '"' | remove: '*' | strip
+  assign pm_q = terms | downcase | remove: '&quot;' | remove: '"' | remove: '*' | strip
   assign pm_words = pm_q | split: ' '
   assign pm_q = pm_words | join: ' '
   assign pm_t1 = ''
