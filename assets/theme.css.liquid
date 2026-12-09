@@ -13315,8 +13315,10 @@ body .transcy-switcher-container.transcy-switcher-position__floating.transcy-swi
         .grid__item-image-wrapper .grid-product__image-mask .kg-mobile-image-view {
             display: block;
         }
-        .grid__item-image-wrapper .grid-product__image-mask .kg-grid-product__secondary-image,
-        .grid__item-image-wrapper .grid-product__image-mask .kg-image-wrap{
+        /* The mobile slider (.kg-mobile-image-view) was removed on Nov 9 2026,
+           so the normal tile image (.kg-image-wrap) must stay visible on mobile
+           (search results, predictive search, hotspots, complementary products). */
+        .grid__item-image-wrapper .grid-product__image-mask .kg-grid-product__secondary-image{
             display: none;
         }
         .grid__item-image-wrapper .grid-product__image-mask .kg-mobile-image-view .owl-dots {
