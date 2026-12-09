@@ -16,7 +16,8 @@
    request" (required) and "send me news by email" (optional).
 
    Sending (Klaviyo client API, public key only):
-     1. always: a "Personal Styling Request" event with the name, email, phone, the
+     1. always: a "Personal Styling Request" event with the name, email, phone,
+        the preferred date + time (Italy time), the
         bags viewed and colors tried in this visit, and both consent choices
         with their exact wording + time. The profile gets matching
         "Personal Styling ..." properties.
@@ -55,12 +56,15 @@
     var email = form.elements.email.value.trim();
     var phone = form.elements.phone.value.trim();
     var e164 = toE164(phone);
+    var slotDate = form.elements.slot_date ? form.elements.slot_date.value : '';
+    var slotTime = form.elements.slot_time ? form.elements.slot_time.value : '';
     var consent = form.elements.consent.checked;
     var marketing = !!(form.elements.marketing && form.elements.marketing.checked);
     var errors = {
       name: !firstName || !lastName,
       email: !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email),
       phone: !e164, /* must start with + and the country code */
+      slot: !!form.elements.slot_date && (!slotDate || !slotTime),
       consent: !consent
     };
     var ok = true;
@@ -73,7 +77,7 @@
     if (sendError) sendError.hidden = true;
     return ok ? {
       firstName: firstName, lastName: lastName, email: email,
-      phone: e164, marketing: marketing
+      phone: e164, slotDate: slotDate, slotTime: slotTime, marketing: marketing
     } : null;
   }
 
@@ -81,7 +85,7 @@
      number (spaces, dots, dashes and brackets are fine). Klaviyo stores it
      as +393331234567. Returns null if there is no "+" country code. */
   function toE164(phone) {
-    var p = phone.replace(/[\s().\-\/]/g, '');
+    var p = phone.replace(/[\s().\-\/]/g, '').replace(/^\++/, '+');
     return /^\+[1-9]\d{6,14}$/.test(p) ? p : null;
   }
 
@@ -93,12 +97,71 @@
       try { el.setSelectionRange(1, 1); } catch (err) {}
     }
   });
+  /* They may still type or paste their own "+": never end up with "++". */
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (el && el.name === 'phone' && /^\s*\+\s*\+/.test(el.value) && el.closest && el.closest('[data-pm-consult], [data-pm-stylist-form]')) {
+      el.value = el.value.replace(/^\s*\+\s*\+/, '+');
+    }
+  });
   document.addEventListener('focusout', function (e) {
     var el = e.target;
     if (el && el.name === 'phone' && el.closest && el.closest('[data-pm-consult], [data-pm-stylist-form]') && el.value.trim() === '+') {
       el.value = '';
     }
   });
+
+  /* ---------- preferred date + time (Italy time) ----------
+     Moses, Dec 9 2026: the client picks a preferred date and time; it is
+     a request, not a reserved slot (nothing is blocked). To change the
+     days or hours, edit these four lines. */
+  var SLOT_TZ = 'Europe/Rome';
+  var SLOT_WEEKDAYS = [1, 2, 3, 4, 5];            /* 0 = Sunday ... 6 = Saturday */
+  var SLOT_FROM = 10 * 60, SLOT_TO = 18 * 60;     /* 10:00 to 18:00, last slot 17:30 */
+  var SLOT_STEP = 30;                             /* minutes between slots */
+  var SLOT_DAYS_AHEAD = 30;                       /* from tomorrow, this many days */
+
+  function dateLocale(lang) { return lang === 'en' ? 'en-GB' : lang; }
+  function romeTodayNoonUTC() {
+    try {
+      var p = {};
+      new Intl.DateTimeFormat('en-US', { timeZone: SLOT_TZ, year: 'numeric', month: 'numeric', day: 'numeric' })
+        .formatToParts(new Date()).forEach(function (x) { p[x.type] = +x.value; });
+      return Date.UTC(p.year, p.month - 1, p.day, 12);
+    } catch (e) {
+      var n = new Date();
+      return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate(), 12);
+    }
+  }
+  function formatDate(iso, lang, long) {
+    var d = new Date(iso + 'T12:00:00Z');
+    var opts = long ?
+      { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' } :
+      { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' };
+    try {
+      var s = new Intl.DateTimeFormat(dateLocale(lang), opts).format(d).replace(',', '');
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    } catch (e) { return iso; }
+  }
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function fillSlots(form) {
+    var dateSel = form.querySelector('[data-pm-slot="date"]');
+    var timeSel = form.querySelector('[data-pm-slot="time"]');
+    if (!dateSel || !timeSel || dateSel.options.length > 1) return;
+    var lang = (document.documentElement.lang || 'en').slice(0, 2);
+    var start = romeTodayNoonUTC();
+    for (var i = 1; i <= SLOT_DAYS_AHEAD; i++) {
+      var d = new Date(start + i * 864e5);
+      if (SLOT_WEEKDAYS.indexOf(d.getUTCDay()) === -1) continue;
+      var iso = d.toISOString().slice(0, 10);
+      dateSel.add(new Option(formatDate(iso, lang, false), iso));
+    }
+    for (var m = SLOT_FROM; m < SLOT_TO; m += SLOT_STEP) {
+      var t = two(Math.floor(m / 60)) + ':' + two(m % 60);
+      timeSel.add(new Option(t, t));
+    }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-pm-consult] form, [data-pm-stylist-form]'), fillSlots);
 
   function companyId(scope) {
     return (window.theme && theme.settings && theme.settings.klaviyoCompanyId) ||
@@ -166,6 +229,13 @@
     }
     var now = new Date().toISOString();
     var language = (document.documentElement.lang || '').slice(0, 2);
+    var slotEn = null, slotLocal = null;
+    if (data.slotDate && data.slotTime) {
+      var tzEl = scope.querySelector('[data-pm-slot="time"]');
+      var tz = (tzEl && tzEl.getAttribute('data-pm-tz')) || 'Italy time';
+      slotEn = formatDate(data.slotDate, 'en', true) + ', ' + data.slotTime + ' (Italy time)';
+      slotLocal = formatDate(data.slotDate, language || 'en', true) + ', ' + data.slotTime + ' (' + tz + ')';
+    }
     var properties = {
       Source: extra.source,
       Reason: extra.reason || null,
@@ -177,6 +247,12 @@
       FirstName: data.firstName,
       LastName: data.lastName,
       Phone: data.phone,
+      /* preferred call time, Italy time: for the team (English) and for the
+         client's own confirmation email (their language) */
+      PreferredDate: data.slotDate || null,
+      PreferredTime: data.slotTime || null,
+      PreferredSlot: slotEn,
+      PreferredSlotLocal: slotLocal,
       Language: language,
       PageURL: window.location.href.split('#')[0],
       /* GDPR proof of consent: exact wording shown, the choice, and when */
@@ -191,7 +267,8 @@
       'Personal Styling Phone': data.phone,
       'Personal Styling Language': language,
       'Personal Styling Contact Consent': now,
-      'Personal Styling Marketing Consent': data.marketing
+      'Personal Styling Marketing Consent': data.marketing,
+      'Personal Styling Preferred Slot': slotEn
     };
     var profile = {
       email: data.email,

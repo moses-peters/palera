@@ -1,7 +1,7 @@
 {%- comment -%}
   "Talk to a stylist" page (template page.stylist). Same fields as the
   consultation pop-up (snippets/pm-consult-popup.liquid): first and last name,
-  email, phone (with + country code) and
+  email, phone (with + country code), preferred date + time and
   the two consent ticks (contact required, marketing optional). Handled by assets/pm-consult.js
   ([data-pm-stylist-form]): like the pop-up, sends a "Personal Styling
   Request" event to Klaviyo, and subscribes the email to the "Personal
@@ -36,6 +36,16 @@
         <label for="StylistPhone-{{ section.id }}">{{ 'pm.consult.phone_placeholder' | t }}</label>
         <input type="tel" id="StylistPhone-{{ section.id }}" class="input-full" name="phone" autocomplete="tel" inputmode="tel" placeholder="+39 333 123 4567" required value="{{ customer.phone }}">
 
+        <label for="StylistDate-{{ section.id }}">{{ 'pm.consult.date_placeholder' | t }}</label>
+        <select id="StylistDate-{{ section.id }}" class="input-full pm-consult__select" name="slot_date" data-pm-slot="date" required>
+          <option value="" disabled selected>{{ 'pm.consult.date_placeholder' | t }}</option>
+        </select>
+
+        <label for="StylistTime-{{ section.id }}">{{ 'pm.consult.time_placeholder' | t }}</label>
+        <select id="StylistTime-{{ section.id }}" class="input-full pm-consult__select" name="slot_time" data-pm-slot="time" data-pm-tz="{{ 'pm.consult.time_zone' | t | escape }}" required>
+          <option value="" disabled selected>{{ 'pm.consult.time_placeholder' | t }}</option>
+        </select>
+
         {%- assign pm_privacy_url = routes.root_url | append: '/policies/privacy-policy' | replace: '//', '/' -%}
         <label class="pm-consult__consent pm-stylist-consent">
           <input type="checkbox" name="consent" value="yes" required>
@@ -49,6 +59,7 @@
         <p class="pm-consult__error" data-pm-consult-error="name" hidden>{{ 'pm.consult.error_name' | t }}</p>
         <p class="pm-consult__error" data-pm-consult-error="email" hidden>{{ 'pm.consult.error_email' | t }}</p>
         <p class="pm-consult__error" data-pm-consult-error="phone" hidden>{{ 'pm.consult.error_phone' | t }}</p>
+        <p class="pm-consult__error" data-pm-consult-error="slot" hidden>{{ 'pm.consult.error_slot' | t }}</p>
         <p class="pm-consult__error" data-pm-consult-error="consent" hidden>{{ 'pm.consult.error_consent' | t }}</p>
         <p class="pm-consult__error" data-pm-consult-error="send" hidden>{{ 'pm.consult.error_send' | t }}</p>
 
