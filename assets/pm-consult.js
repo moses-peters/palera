@@ -17,7 +17,7 @@
 
    Sending (Klaviyo client API, public key only):
      1. always: a "Personal Styling Request" event with the name, email, phone,
-        the preferred date + time (Italy time), the
+        the preferred date + time (CET, Italy), the
         bags viewed and colors tried in this visit, and both consent choices
         with their exact wording + time. The profile gets matching
         "Personal Styling ..." properties.
@@ -111,7 +111,7 @@
     }
   });
 
-  /* ---------- preferred date + time (Italy time) ----------
+  /* ---------- preferred date + time (CET, Italy) ----------
      Moses, Dec 9 2026: the client picks a preferred date and time; it is
      a request, not a reserved slot (nothing is blocked). To change the
      days or hours, edit these four lines. */
@@ -232,8 +232,8 @@
     var slotEn = null, slotLocal = null;
     if (data.slotDate && data.slotTime) {
       var tzEl = scope.querySelector('[data-pm-slot="time"]');
-      var tz = (tzEl && tzEl.getAttribute('data-pm-tz')) || 'Italy time';
-      slotEn = formatDate(data.slotDate, 'en', true) + ', ' + data.slotTime + ' (Italy time)';
+      var tz = (tzEl && tzEl.getAttribute('data-pm-tz')) || 'CET';
+      slotEn = formatDate(data.slotDate, 'en', true) + ', ' + data.slotTime + ' (CET)';
       slotLocal = formatDate(data.slotDate, language || 'en', true) + ', ' + data.slotTime + ' (' + tz + ')';
     }
     var properties = {
@@ -247,7 +247,7 @@
       FirstName: data.firstName,
       LastName: data.lastName,
       Phone: data.phone,
-      /* preferred call time, Italy time: for the team (English) and for the
+      /* preferred call time, CET (Italy): for the team (English) and for the
          client's own confirmation email (their language) */
       PreferredDate: data.slotDate || null,
       PreferredTime: data.slotTime || null,

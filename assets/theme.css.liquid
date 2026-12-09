@@ -13829,12 +13829,16 @@ body .transcy-switcher-container.transcy-switcher-position__floating.transcy-swi
 .pm-policy-body .form-vertical label.pm-stylist-consent input { flex: none; width: 15px; height: 15px; margin: 3px 0 0; accent-color: #000; }
 .pm-policy-body .pm-stylist-form .pm-consult__error { margin: 0 0 6px; font-size: inherit; line-height: 1.6; text-align: left; }
 .pm-stylist-thanks { margin-top: 32px; }
-/* date / time dropdowns look like the page's other fields (underline only) */
+/* date + time: two boxes side by side, labels above */
+.pm-stylist-slot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; margin-bottom: 22px; }
+.pm-stylist-slot__col { min-width: 0; }
 .pm-policy-body .pm-stylist-form select.input-full {
-  font-size: 14px; color: var(--pm-ink); background-color: transparent;
-  border: none; border-bottom: 1px solid var(--pm-line); border-radius: 0;
-  padding: 8px 24px 8px 2px; margin-bottom: 22px; width: 100%; height: auto;
-  font-family: var(--pm-font-sans); background-position: right 2px center;
+  display: block; width: 100%; height: 46px; margin: 0;
+  font-size: 14px; font-family: var(--pm-font-sans); color: var(--pm-ink);
+  background-color: #fff; background-image: var(--urlIcoSelect); background-repeat: no-repeat;
+  background-position: right 12px center; background-size: 11px;
+  border: 1px solid rgba(0, 0, 0, 0.35); border-radius: 0;
+  padding: 0 30px 0 12px; cursor: pointer;
 }
-.pm-policy-body .pm-stylist-form select.input-full:focus { outline: none; border-bottom-color: var(--pm-ink); }
+.pm-policy-body .pm-stylist-form select.input-full:focus { outline: none; border-color: var(--pm-ink); }
 .pm-policy-body .pm-stylist-form select.pm-consult__select:invalid { color: #757575; }
