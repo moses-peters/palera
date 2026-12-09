@@ -13790,6 +13790,12 @@ body .transcy-switcher-container.transcy-switcher-position__floating.transcy-swi
     max-width: none;
     padding: 22px 18px 18px;
     --pm-consult-size: 14px;
+    /* small phones: the form scrolls inside the box instead of running off the top */
+    max-height: calc(100vh - 100px);
+    max-height: calc(100dvh - 100px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
   /* iPhone zooms into any field under 16px: render the fields at 16px and
      scale them down so they still look the same size as the other text. */
