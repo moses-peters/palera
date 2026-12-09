@@ -1,6 +1,7 @@
 {%- comment -%}
   "Talk to a stylist" page (template page.stylist). Same fields as the
-  consultation pop-up (snippets/pm-consult-popup.liquid): email, phone and
+  consultation pop-up (snippets/pm-consult-popup.liquid): first and last name,
+  email, phone (with + country code) and
   the two consent ticks (contact required, marketing optional). Handled by assets/pm-consult.js
   ([data-pm-stylist-form]): like the pop-up, sends a "Personal Styling
   Request" event to Klaviyo, and subscribes the email to the "Personal
@@ -23,11 +24,17 @@
 
     <form class="pm-stylist-form" data-pm-stylist-form novalidate>
       <div class="form-vertical">
+        <label for="StylistFirstName-{{ section.id }}">{{ 'pm.consult.first_name_placeholder' | t }}</label>
+        <input type="text" id="StylistFirstName-{{ section.id }}" class="input-full" name="first_name" autocomplete="given-name" autocapitalize="words" required value="{{ customer.first_name }}">
+
+        <label for="StylistLastName-{{ section.id }}">{{ 'pm.consult.last_name_placeholder' | t }}</label>
+        <input type="text" id="StylistLastName-{{ section.id }}" class="input-full" name="last_name" autocomplete="family-name" autocapitalize="words" required value="{{ customer.last_name }}">
+
         <label for="StylistEmail-{{ section.id }}">{{ 'pm.consult.email_placeholder' | t }}</label>
         <input type="email" id="StylistEmail-{{ section.id }}" class="input-full" name="email" autocomplete="email" autocapitalize="off" required value="{{ customer.email }}">
 
         <label for="StylistPhone-{{ section.id }}">{{ 'pm.consult.phone_placeholder' | t }}</label>
-        <input type="tel" id="StylistPhone-{{ section.id }}" class="input-full" name="phone" autocomplete="tel" inputmode="tel" required value="{{ customer.phone }}">
+        <input type="tel" id="StylistPhone-{{ section.id }}" class="input-full" name="phone" autocomplete="tel" inputmode="tel" placeholder="+39 333 123 4567" required value="{{ customer.phone }}">
 
         {%- assign pm_privacy_url = routes.root_url | append: '/policies/privacy-policy' | replace: '//', '/' -%}
         <label class="pm-consult__consent pm-stylist-consent">
@@ -39,6 +46,7 @@
           <span data-pm-consult-consent-text="marketing">{{ 'pm.consult.consent_marketing' | t }}</span>
         </label>
 
+        <p class="pm-consult__error" data-pm-consult-error="name" hidden>{{ 'pm.consult.error_name' | t }}</p>
         <p class="pm-consult__error" data-pm-consult-error="email" hidden>{{ 'pm.consult.error_email' | t }}</p>
         <p class="pm-consult__error" data-pm-consult-error="phone" hidden>{{ 'pm.consult.error_phone' | t }}</p>
         <p class="pm-consult__error" data-pm-consult-error="consent" hidden>{{ 'pm.consult.error_consent' | t }}</p>

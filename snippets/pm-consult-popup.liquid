@@ -40,6 +40,12 @@
   <form class="pm-consult__step pm-consult__form" data-pm-consult-step="form" novalidate hidden>
     <p class="pm-consult__title">{{ 'pm.consult.form_title' | t }}</p>
     <p class="pm-consult__text">{{ 'pm.consult.form_text' | t }}</p>
+    <div class="pm-consult__row">
+      <label class="visually-hidden" for="PmConsultFirstName">{{ 'pm.consult.first_name_placeholder' | t }}</label>
+      <input id="PmConsultFirstName" class="pm-consult__input" type="text" name="first_name" autocomplete="given-name" autocapitalize="words" placeholder="{{ 'pm.consult.first_name_placeholder' | t }}" required>
+      <label class="visually-hidden" for="PmConsultLastName">{{ 'pm.consult.last_name_placeholder' | t }}</label>
+      <input id="PmConsultLastName" class="pm-consult__input" type="text" name="last_name" autocomplete="family-name" autocapitalize="words" placeholder="{{ 'pm.consult.last_name_placeholder' | t }}" required>
+    </div>
     <label class="visually-hidden" for="PmConsultEmail">{{ 'pm.consult.email_placeholder' | t }}</label>
     <input id="PmConsultEmail" class="pm-consult__input" type="email" name="email" autocomplete="email" placeholder="{{ 'pm.consult.email_placeholder' | t }}" required>
     <label class="visually-hidden" for="PmConsultPhone">{{ 'pm.consult.phone_placeholder' | t }}</label>
@@ -53,6 +59,7 @@
       <input type="checkbox" name="marketing" value="yes">
       <span data-pm-consult-consent-text="marketing">{{ 'pm.consult.consent_marketing' | t }}</span>
     </label>
+    <p class="pm-consult__error" data-pm-consult-error="name" hidden>{{ 'pm.consult.error_name' | t }}</p>
     <p class="pm-consult__error" data-pm-consult-error="email" hidden>{{ 'pm.consult.error_email' | t }}</p>
     <p class="pm-consult__error" data-pm-consult-error="phone" hidden>{{ 'pm.consult.error_phone' | t }}</p>
     <p class="pm-consult__error" data-pm-consult-error="consent" hidden>{{ 'pm.consult.error_consent' | t }}</p>

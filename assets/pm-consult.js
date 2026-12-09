@@ -16,7 +16,7 @@
    request" (required) and "send me news by email" (optional).
 
    Sending (Klaviyo client API, public key only):
-     1. always: a "Personal Styling Request" event with the email, phone, the
+     1. always: a "Personal Styling Request" event with the name, email, phone, the
         bags viewed and colors tried in this visit, and both consent choices
         with their exact wording + time. The profile gets matching
         "Personal Styling ..." properties.
@@ -50,13 +50,17 @@
 
   /* ---------- form: validate + send to Klaviyo ---------- */
   function validate(form, scope) {
+    var firstName = form.elements.first_name ? form.elements.first_name.value.trim() : '';
+    var lastName = form.elements.last_name ? form.elements.last_name.value.trim() : '';
     var email = form.elements.email.value.trim();
     var phone = form.elements.phone.value.trim();
+    var e164 = toE164(phone);
     var consent = form.elements.consent.checked;
     var marketing = !!(form.elements.marketing && form.elements.marketing.checked);
     var errors = {
+      name: !firstName || !lastName,
       email: !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email),
-      phone: phone.replace(/[^\d]/g, '').length < 6,
+      phone: !e164, /* must start with + and the country code */
       consent: !consent
     };
     var ok = true;
@@ -67,18 +71,34 @@
     });
     var sendError = scope.querySelector('[data-pm-consult-error="send"]');
     if (sendError) sendError.hidden = true;
-    return ok ? { email: email, phone: phone, marketing: marketing } : null;
+    return ok ? {
+      firstName: firstName, lastName: lastName, email: email,
+      phone: e164, marketing: marketing
+    } : null;
   }
 
-  /* Klaviyo only accepts phone numbers in international format (+39...).
-     Anything we can't safely convert is still sent, just as a plain
-     property instead of the profile's phone field. */
+  /* The phone must be typed in international format: "+", country code,
+     number (spaces, dots, dashes and brackets are fine). Klaviyo stores it
+     as +393331234567. Returns null if there is no "+" country code. */
   function toE164(phone) {
     var p = phone.replace(/[\s().\-\/]/g, '');
-    if (p.indexOf('00') === 0) p = '+' + p.slice(2);
-    if (p.charAt(0) !== '+' && /^3\d{8,9}$/.test(p)) p = '+39' + p; /* Italian mobile */
-    return /^\+[1-9]\d{7,14}$/.test(p) ? p : null;
+    return /^\+[1-9]\d{6,14}$/.test(p) ? p : null;
   }
+
+  /* Put the "+" in for them when they tap an empty phone field. */
+  document.addEventListener('focusin', function (e) {
+    var el = e.target;
+    if (el && el.name === 'phone' && el.closest && el.closest('[data-pm-consult], [data-pm-stylist-form]') && !el.value) {
+      el.value = '+';
+      try { el.setSelectionRange(1, 1); } catch (err) {}
+    }
+  });
+  document.addEventListener('focusout', function (e) {
+    var el = e.target;
+    if (el && el.name === 'phone' && el.closest && el.closest('[data-pm-consult], [data-pm-stylist-form]') && el.value.trim() === '+') {
+      el.value = '';
+    }
+  });
 
   function companyId(scope) {
     return (window.theme && theme.settings && theme.settings.klaviyoCompanyId) ||
@@ -154,6 +174,8 @@
       ViewedProducts: visit.viewed.map(function (p) { return p.title; }),
       ViewedProductURLs: visit.viewed.map(function (p) { return p.url; }),
       ColorsTried: visit.tried.slice(),
+      FirstName: data.firstName,
+      LastName: data.lastName,
       Phone: data.phone,
       Language: language,
       PageURL: window.location.href.split('#')[0],
@@ -171,8 +193,13 @@
       'Personal Styling Contact Consent': now,
       'Personal Styling Marketing Consent': data.marketing
     };
-    var profile = { email: data.email, properties: profileProps };
-    var e164 = toE164(data.phone);
+    var profile = {
+      email: data.email,
+      first_name: data.firstName,
+      last_name: data.lastName,
+      properties: profileProps
+    };
+    var e164 = data.phone;
     if (e164) profile.phone_number = e164;
 
     var eventSent = postEvent(id, profile, properties).then(function (ok) {
