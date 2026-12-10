@@ -156,8 +156,9 @@
   }
 
   /* ---------- booked times (Supabase) ----------
-     Bookings are kept in the Supabase table stylist_bookings: only the
-     date and the time, no name or email (those stay in Klaviyo). To free
+     Bookings are kept in the Supabase table stylist_bookings: date, time
+     and the client's name, email and phone (visitors can only ever read
+     back the booked dates and times, never the client details). To free
      a time (cancellation) or block one yourselves (day off, meeting),
      delete or add a row there. If Supabase can't be reached, every time is
      offered and the request still goes through. */
@@ -196,7 +197,11 @@
     if (!data.slotDate || !data.slotTime) return Promise.resolve(true);
     var key = data.slotDate + ' ' + data.slotTime;
     if (reserved[key]) return Promise.resolve(true);
-    return bookingApi('stylist_book_slot', { p_date: data.slotDate, p_time: data.slotTime })
+    return bookingApi('stylist_book_slot', {
+      p_date: data.slotDate, p_time: data.slotTime,
+      p_first_name: data.firstName, p_last_name: data.lastName,
+      p_email: data.email, p_phone: data.phone
+    })
       .then(function (ok) {
         if (ok === true) reserved[key] = 1;
         return ok === true;
