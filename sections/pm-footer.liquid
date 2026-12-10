@@ -57,7 +57,7 @@
                         uses the "next-couture" template (sections/pm-next-couture.liquid),
                         whatever its handle is. Fallback: a page with handle
                         "next-couture" opened with ?view=next-couture; until such a page
-                        exists, their Palera page on nextcouture.it. Name stays untranslated.
+                        exists, their Palera page on nextcouture.it. Label: "Our Partner" (Moses, Dec 10).
                       {%- endcomment -%}
                       {%- assign pm_nc_url = nil -%}
                       {%- assign pm_nc_ext = false -%}
@@ -78,7 +78,7 @@
                           {%- assign pm_nc_url = 'https://nextcouture.it/en/pages/palera' -%}
                         {%- endif -%}
                       {%- endif -%}
-                      <li><a href="{{ pm_nc_url }}"{% if pm_nc_ext %} target="_blank" rel="noopener"{% endif %}>Next Couture</a></li>
+                      <li><a href="{{ pm_nc_url }}"{% if pm_nc_ext %} target="_blank" rel="noopener"{% endif %}>{{ 'pm.next_couture.footer_link' | t }}</a></li>
                     {%- endif -%}
                     {%- comment -%}
                       "Talk to a stylist" sits at the end of the Get in touch
