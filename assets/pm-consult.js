@@ -73,8 +73,10 @@
       if (el) el.hidden = !errors[k];
       if (errors[k]) ok = false;
     });
-    var sendError = scope.querySelector('[data-pm-consult-error="send"]');
-    if (sendError) sendError.hidden = true;
+    ['send', 'taken'].forEach(function (k) {
+      var el = scope.querySelector('[data-pm-consult-error="' + k + '"]');
+      if (el) el.hidden = true;
+    });
     return ok ? {
       firstName: firstName, lastName: lastName, email: email,
       phone: e164, slotDate: slotDate, slotTime: slotTime, marketing: marketing
@@ -112,9 +114,10 @@
   });
 
   /* ---------- preferred date + time (CET, Italy) ----------
-     Moses, Dec 9 2026: the client picks a preferred date and time; it is
-     a request, not a reserved slot (nothing is blocked). To change the
-     days or hours, edit these four lines. */
+     Moses, Dec 9 2026: the client picks a preferred date and time.
+     Dec 10 2026: a time someone has booked is no longer offered (see
+     "booked times" below). To change the days or hours, edit these lines
+     AND the same numbers in the Supabase function stylist_book_slot. */
   var SLOT_TZ = 'Europe/Rome';
   var SLOT_WEEKDAYS = [1, 2, 3, 4, 5];            /* 0 = Sunday ... 6 = Saturday */
   var SLOT_FROM = 10 * 60, SLOT_TO = 18 * 60;     /* 10:00 to 18:00, last slot 17:30 */
@@ -144,6 +147,76 @@
     } catch (e) { return iso; }
   }
   function two(n) { return (n < 10 ? '0' : '') + n; }
+  function allTimes() {
+    var list = [];
+    for (var m = SLOT_FROM; m < SLOT_TO; m += SLOT_STEP) {
+      list.push(two(Math.floor(m / 60)) + ':' + two(m % 60));
+    }
+    return list;
+  }
+
+  /* ---------- booked times (Supabase) ----------
+     Bookings are kept in the Supabase table stylist_bookings: only the
+     date and the time, no name or email (those stay in Klaviyo). To free
+     a time (cancellation) or block one yourselves (day off, meeting),
+     delete or add a row there. If Supabase can't be reached, every time is
+     offered and the request still goes through. */
+  var BOOK_API = '__PM_SUPABASE_URL__/rest/v1/rpc/';
+  var BOOK_KEY = '__PM_SUPABASE_KEY__';
+  var bookedReq = null;
+  var reserved = {};            /* times this visitor already booked */
+  function bookingApi(fn, body) {
+    if (!window.fetch || BOOK_KEY.indexOf('__') === 0) return Promise.reject(new Error('off'));
+    return fetch(BOOK_API + fn, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': BOOK_KEY },
+      body: JSON.stringify(body || {})
+    }).then(function (res) {
+      if (!res.ok) throw new Error(res.status);
+      return res.json();
+    });
+  }
+  function loadBooked(fresh) {
+    if (!bookedReq || fresh) {
+      bookedReq = bookingApi('stylist_booked_slots').then(function (rows) {
+        var map = {};
+        (rows || []).forEach(function (r) {
+          var d = r.slot_date, t = String(r.slot_time).slice(0, 5);
+          if (reserved[d + ' ' + t]) return;   /* their own booking stays selectable */
+          (map[d] = map[d] || {})[t] = 1;
+        });
+        return map;
+      }).catch(function () { return {}; });
+    }
+    return bookedReq;
+  }
+  /* Book the time before the request is sent. Resolves true if the time
+     is theirs (or Supabase is down), false if someone else just took it. */
+  function reserveSlot(data) {
+    if (!data.slotDate || !data.slotTime) return Promise.resolve(true);
+    var key = data.slotDate + ' ' + data.slotTime;
+    if (reserved[key]) return Promise.resolve(true);
+    return bookingApi('stylist_book_slot', { p_date: data.slotDate, p_time: data.slotTime })
+      .then(function (ok) {
+        if (ok === true) reserved[key] = 1;
+        return ok === true;
+      })
+      .catch(function () { return true; });
+  }
+
+  function fillTimes(form, booked) {
+    var dateSel = form.querySelector('[data-pm-slot="date"]');
+    var timeSel = form.querySelector('[data-pm-slot="time"]');
+    if (!dateSel || !timeSel) return;
+    var taken = (booked || {})[dateSel.value] || {};
+    var keep = timeSel.value;
+    while (timeSel.options.length > 1) timeSel.remove(1);
+    allTimes().forEach(function (t) {
+      if (!taken[t]) timeSel.add(new Option(t, t));
+    });
+    timeSel.value = keep && !taken[keep] ? keep : '';
+    if (!timeSel.value) timeSel.selectedIndex = 0;
+  }
   function fillSlots(form) {
     var dateSel = form.querySelector('[data-pm-slot="date"]');
     var timeSel = form.querySelector('[data-pm-slot="time"]');
@@ -156,10 +229,24 @@
       var iso = d.toISOString().slice(0, 10);
       dateSel.add(new Option(formatDate(iso, lang, false), iso));
     }
-    for (var m = SLOT_FROM; m < SLOT_TO; m += SLOT_STEP) {
-      var t = two(Math.floor(m / 60)) + ':' + two(m % 60);
-      timeSel.add(new Option(t, t));
-    }
+    fillTimes(form, {});
+    dateSel.addEventListener('change', function () {
+      loadBooked().then(function (b) { fillTimes(form, b); });
+    });
+    refreshSlots(form);
+  }
+  /* Grey out fully booked days and drop booked times. */
+  function refreshSlots(form, fresh) {
+    return loadBooked(fresh).then(function (booked) {
+      var dateSel = form.querySelector('[data-pm-slot="date"]');
+      var total = allTimes().length;
+      Array.prototype.forEach.call(dateSel.options, function (o) {
+        if (!o.value) return;
+        o.disabled = Object.keys(booked[o.value] || {}).length >= total;
+      });
+      if (dateSel.selectedOptions && dateSel.selectedOptions[0] && dateSel.selectedOptions[0].disabled) dateSel.selectedIndex = 0;
+      fillTimes(form, booked);
+    });
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-pm-consult] form, [data-pm-stylist-form]'), fillSlots);
 
@@ -306,11 +393,21 @@
       if (!data) return;
       var button = form.querySelector('[type="submit"]');
       if (button) button.disabled = true;
-      send(data, scope, extraFn()).then(function (ok) {
-        if (button) button.disabled = false;
-        if (ok) { onDone(); return; }
-        var err = scope.querySelector('[data-pm-consult-error="send"]');
-        if (err) err.hidden = false;
+      reserveSlot(data).then(function (mine) {
+        if (!mine) {
+          /* someone booked this time a moment ago: show the free times */
+          if (button) button.disabled = false;
+          var taken = scope.querySelector('[data-pm-consult-error="taken"]');
+          if (taken) taken.hidden = false;
+          refreshSlots(form, true);
+          return;
+        }
+        send(data, scope, extraFn()).then(function (ok) {
+          if (button) button.disabled = false;
+          if (ok) { onDone(); return; }
+          var err = scope.querySelector('[data-pm-consult-error="send"]');
+          if (err) err.hidden = false;
+        });
       });
     });
   }

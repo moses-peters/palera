@@ -454,6 +454,7 @@
       "error_email": "Please enter a valid email",
       "error_phone": "Please add your country code with +, e.g. +39 333 123 4567",
       "error_slot": "Please choose a date and time",
+      "error_slot_taken": "Sorry, that time has just been booked. Please choose another one.",
       "error_consent": "Please tick the box to continue",
       "thanks_title": "Thank you",
       "thanks_text": "One of our stylists will be in touch with you shortly.",

@@ -2735,6 +2735,7 @@
       "error_email": "Inserisci un indirizzo email valido",
       "error_phone": "Aggiungi il prefisso internazionale con +, es. +39 333 123 4567",
       "error_slot": "Scegli data e ora",
+      "error_slot_taken": "Ci dispiace, questo orario è appena stato prenotato. Scegline un altro.",
       "error_consent": "Spunta la casella per continuare",
       "thanks_title": "Grazie",
       "thanks_text": "Uno dei nostri stylist ti contatterà a breve.",
