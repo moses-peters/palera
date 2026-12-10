@@ -209,6 +209,52 @@
       .catch(function () { return true; });
   }
 
+  /* ---------- "Add to Outlook calendar" link (team email) ---------- */
+  var OUTLOOK_COMPOSE = 'https://outlook.office.com/calendar/0/deeplink/compose';
+  var CALL_MINUTES = 30;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  /* Italy's UTC offset on that date (+01:00 in winter, +02:00 in summer) */
+  function romeOffset(iso) {
+    var p = iso.split('-');
+    var noon = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12));
+    var h = +new Intl.DateTimeFormat('en-GB', { timeZone: SLOT_TZ, hour: '2-digit', hourCycle: 'h23' }).format(noon);
+    var off = h - 12;
+    return (off < 0 ? '-' : '+') + pad(Math.abs(off)) + ':00';
+  }
+  function outlookLink(data, extra, language) {
+    if (!data.slotDate || !data.slotTime) return null;
+    try {
+      var off = romeOffset(data.slotDate);
+      var t = data.slotTime.split(':');
+      var endMin = (+t[0]) * 60 + (+t[1]) + CALL_MINUTES;
+      var start = data.slotDate + 'T' + data.slotTime + ':00' + off;
+      var end = data.slotDate + 'T' + pad(Math.floor(endMin / 60)) + ':' + pad(endMin % 60) + ':00' + off;
+      var name = (data.firstName + ' ' + data.lastName).trim();
+      var lines = [
+        'Talk to a stylist: video call',
+        'Client: ' + name,
+        'Email: ' + data.email,
+        'Phone: ' + data.phone,
+        'Language: ' + (language || 'en').toUpperCase()
+      ];
+      if (extra.product) lines.push('Product: ' + extra.product);
+      if (visit.viewed.length) lines.push('Viewed: ' + visit.viewed.map(function (p) { return p.title; }).join(', '));
+      lines.push('', 'Send the client the Teams link.');
+      var q = {
+        path: '/calendar/action/compose',
+        rru: 'addevent',
+        subject: 'Styling call: ' + name,
+        startdt: start,
+        enddt: end,
+        location: 'Teams video call',
+        body: lines.join('\n')
+      };
+      return OUTLOOK_COMPOSE + '?' + Object.keys(q).map(function (k) {
+        return k + '=' + encodeURIComponent(q[k]);
+      }).join('&');
+    } catch (e) { return null; }
+  }
+
   function fillTimes(form, booked) {
     var dateSel = form.querySelector('[data-pm-slot="date"]');
     var timeSel = form.querySelector('[data-pm-slot="time"]');
@@ -329,6 +375,7 @@
       slotEn = formatDate(data.slotDate, 'en', true) + ', ' + data.slotTime + ' (CET)';
       slotLocal = formatDate(data.slotDate, language || 'en', true) + ', ' + data.slotTime + ' (' + tz + ')';
     }
+    var outlook = outlookLink(data, extra, language);
     var properties = {
       Source: extra.source,
       Reason: extra.reason || null,
@@ -346,6 +393,9 @@
       PreferredTime: data.slotTime || null,
       PreferredSlot: slotEn,
       PreferredSlotLocal: slotLocal,
+      /* "Add to Outlook calendar" link for the team email: opens a filled-in
+         30-minute event in Outlook (work account); Save blocks the time. */
+      OutlookLink: outlook,
       Language: language,
       PageURL: window.location.href.split('#')[0],
       /* GDPR proof of consent: exact wording shown, the choice, and when */
