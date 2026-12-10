@@ -161,8 +161,8 @@
      a time (cancellation) or block one yourselves (day off, meeting),
      delete or add a row there. If Supabase can't be reached, every time is
      offered and the request still goes through. */
-  var BOOK_API = '__PM_SUPABASE_URL__/rest/v1/rpc/';
-  var BOOK_KEY = '__PM_SUPABASE_KEY__';
+  var BOOK_API = 'https://mkqimajehqxaybykuqgw.supabase.co/rest/v1/rpc/';
+  var BOOK_KEY = 'sb_publishable_-ihEogaItIO5JF-O6vFrWA_IpidyNsn';
   var bookedReq = null;
   var reserved = {};            /* times this visitor already booked */
   function bookingApi(fn, body) {
@@ -233,7 +233,8 @@
     dateSel.addEventListener('change', function () {
       loadBooked().then(function (b) { fillTimes(form, b); });
     });
-    refreshSlots(form);
+    /* the pop-up asks Supabase only when it opens (see show) */
+    if (form.matches('[data-pm-stylist-form]')) refreshSlots(form);
   }
   /* Grey out fully booked days and drop booked times. */
   function refreshSlots(form, fresh) {
@@ -450,6 +451,8 @@
       el.hidden = el.getAttribute('data-pm-consult-reason') !== reason;
     });
     root.setAttribute('data-reason', reason);
+    var slotForm = root.querySelector('form');
+    if (slotForm) refreshSlots(slotForm);
     window.setTimeout(function () {
       root.hidden = false;
       if (backdrop) backdrop.hidden = false;
