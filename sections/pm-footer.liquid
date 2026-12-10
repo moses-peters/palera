@@ -53,22 +53,21 @@
                     {%- if block.settings.menu == 'client-service' -%}
                       <li><a href="{{ pages['press'].url | default: '/pages/press' }}">Press</a></li>
                       {%- comment -%}
-                        Next Couture (partner, Dec 10 2026): links to our own page that
-                        uses the "next-couture" template (sections/pm-next-couture.liquid),
-                        whatever its handle is. Fallback: a page with handle
-                        "next-couture" opened with ?view=next-couture; until such a page
-                        exists, their Palera page on nextcouture.it. Label: "Our Partner" (Moses, Dec 10).
+                        Partner page (Next Couture, template "next-couture"), label "Our Partner".
+                        Looked up by handle ("our-partner" since Moses renamed it Dec 10,
+                        old "next-couture" as fallback): looping over `pages` does not
+                        work in Liquid. ?view= only if the page isn't on the template.
+                        No page at all: their Palera page on nextcouture.it, new tab.
                       {%- endcomment -%}
                       {%- assign pm_nc_url = nil -%}
                       {%- assign pm_nc_ext = false -%}
-                      {%- for p in pages -%}
-                        {%- if p[1].template_suffix == 'next-couture' -%}
-                          {%- assign pm_nc_url = p[1].url -%}
-                          {%- break -%}
+                      {%- assign pm_nc_page = pages['our-partner'] -%}
+                      {%- if pm_nc_page.url == blank -%}{%- assign pm_nc_page = pages['next-couture'] -%}{%- endif -%}
+                      {%- if pm_nc_page.url != blank -%}
+                        {%- assign pm_nc_url = pm_nc_page.url -%}
+                        {%- if pm_nc_page.template_suffix != 'next-couture' -%}
+                          {%- assign pm_nc_url = pm_nc_url | append: '?view=next-couture' -%}
                         {%- endif -%}
-                      {%- endfor -%}
-                      {%- if pm_nc_url == nil and pages['next-couture'].id -%}
-                        {%- assign pm_nc_url = pages['next-couture'].url | append: '?view=next-couture' -%}
                       {%- endif -%}
                       {%- if pm_nc_url == nil -%}
                         {%- assign pm_nc_ext = true -%}
