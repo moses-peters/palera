@@ -40,15 +40,13 @@
     </div>
   </section>
 
-  <section class="pm-statement">
-    <p class="pm-statement-mark">{{ 'pm.next_couture.statement_mark' | t }}</p>
-    <p class="pm-serif pm-statement-quote">{{ 'pm.next_couture.statement' | t }}</p>
-  </section>
-
   <section class="pm-about-closing pm-nc-closing">
-    <p class="pm-serif pm-about-closing-text">{{ 'pm.next_couture.closing' | t }}</p>
-    <a href="{{ nc_palera_url }}" class="pm-nc-button" target="_blank" rel="noopener">{{ 'pm.next_couture.discover' | t }}</a>
-    <p class="pm-nc-about"><a href="{{ nc_about_url }}" class="pm-link" target="_blank" rel="noopener">{{ 'pm.next_couture.about_link' | t }}</a></p>
+    <p class="pm-statement-mark pm-nc-mark">{{ 'pm.next_couture.statement_mark' | t }}</p>
+    <p class="pm-serif pm-nc-statement">{{ 'pm.next_couture.statement' | t }}</p>
+    <p class="pm-nc-links">
+      <a href="{{ nc_palera_url }}" class="pm-link" target="_blank" rel="noopener">{{ 'pm.next_couture.discover' | t }}</a>
+      <a href="{{ nc_about_url }}" class="pm-link" target="_blank" rel="noopener">{{ 'pm.next_couture.about_link' | t }}</a>
+    </p>
   </section>
 </div>
 
@@ -62,9 +60,9 @@
   .pm-nc-values .pm-about-value { text-align: center; }
   .pm-nc-values .pm-about-value p { margin-left: auto; margin-right: auto; }
   .pm-nc-closing { padding-top: clamp(24px, 4vw, 48px); }
-  .pm-nc-button { display: inline-block; background: var(--pm-ink); color: var(--pm-paper); padding: 15px 32px; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; transition: opacity .2s; }
-  .pm-nc-button:hover { opacity: 0.8; color: var(--pm-paper); }
-  .pm-nc-about { margin: 22px 0 0; font-size: 13px; }
+  .pm-nc-mark { color: var(--pm-muted); }
+  .pm-nc-statement { max-width: 680px; margin: 0 auto 28px; font-size: clamp(18px, 2.2vw, 24px); font-style: italic; line-height: 1.45; }
+  .pm-nc-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 36px; margin: 0; }
 </style>
 
 {% schema %}
