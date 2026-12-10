@@ -1,0 +1,75 @@
+{%- comment -%}
+  Next Couture partner page (Dec 10 2026). Used by the page template
+  "next-couture" (templates/page.next-couture.json). Text lives in the
+  locale files under pm.next_couture (Italian editable in Translate & Adapt).
+  Links go to Palera's brand page and the About page on nextcouture.it,
+  Italian pages on the Italian storefront. "Next Couture" and product
+  names stay untranslated.
+{%- endcomment -%}
+{{ 'pm-homepage.css' | asset_url | stylesheet_tag }}
+{{ 'pm-about.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  if request.locale.iso_code == 'it'
+    assign nc_palera_url = 'https://nextcouture.it/pages/palera'
+    assign nc_about_url = 'https://nextcouture.it/pages/chi-siamo'
+  else
+    assign nc_palera_url = 'https://nextcouture.it/en/pages/palera'
+    assign nc_about_url = 'https://nextcouture.it/en/pages/chi-siamo'
+  endif
+-%}
+<div class="pm-homepage pm-nc-page">
+  <div class="pm-collection-header">
+    <span class="pm-eyebrow">{{ 'pm.next_couture.eyebrow' | t }}</span>
+    <h1 class="pm-serif pm-collection-name">Next Couture</h1>
+  </div>
+
+  <section class="pm-nc-intro">
+    <p class="pm-serif">{{ 'pm.next_couture.intro' | t }}</p>
+  </section>
+
+  <section class="pm-about-values pm-nc-values">
+    <div class="pm-about-values-grid">
+      {%- for i in (1..3) -%}
+        {%- capture t_key -%}pm.next_couture.value_{{ i }}_title{%- endcapture -%}
+        {%- capture x_key -%}pm.next_couture.value_{{ i }}_text{%- endcapture -%}
+        <div class="pm-about-value">
+          <h3 class="pm-serif">{{ t_key | t }}</h3>
+          <p>{{ x_key | t }}</p>
+        </div>
+      {%- endfor -%}
+    </div>
+  </section>
+
+  <section class="pm-statement">
+    <p class="pm-statement-mark">{{ 'pm.next_couture.statement_mark' | t }}</p>
+    <p class="pm-serif pm-statement-quote">{{ 'pm.next_couture.statement' | t }}</p>
+  </section>
+
+  <section class="pm-about-closing pm-nc-closing">
+    <p class="pm-serif pm-about-closing-text">{{ 'pm.next_couture.closing' | t }}</p>
+    <a href="{{ nc_palera_url }}" class="pm-nc-button" target="_blank" rel="noopener">{{ 'pm.next_couture.discover' | t }}</a>
+    <p class="pm-nc-about"><a href="{{ nc_about_url }}" class="pm-link" target="_blank" rel="noopener">{{ 'pm.next_couture.about_link' | t }}</a></p>
+  </section>
+</div>
+
+<style>
+  .pm-nc-intro { max-width: 760px; margin: 0 auto; padding: 0 var(--pm-pad); text-align: center; }
+  .pm-nc-intro p { font-size: clamp(18px, 2.2vw, 24px); line-height: 1.45; margin: 0; }
+  .pm-nc-page .pm-collection-header { text-align: center; }
+  .pm-nc-values .pm-about-values-grid { max-width: 1100px; margin: 0 auto; }
+  @media (min-width: 640px) { .pm-nc-values .pm-about-values-grid { grid-template-columns: 1fr; } }
+  @media (min-width: 800px) { .pm-nc-values .pm-about-values-grid { grid-template-columns: repeat(3, 1fr); } }
+  .pm-nc-values .pm-about-value { text-align: center; }
+  .pm-nc-values .pm-about-value p { margin-left: auto; margin-right: auto; }
+  .pm-nc-closing { padding-top: clamp(24px, 4vw, 48px); }
+  .pm-nc-button { display: inline-block; background: var(--pm-ink); color: var(--pm-paper); padding: 15px 32px; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; transition: opacity .2s; }
+  .pm-nc-button:hover { opacity: 0.8; color: var(--pm-paper); }
+  .pm-nc-about { margin: 22px 0 0; font-size: 13px; }
+</style>
+
+{% schema %}
+{
+  "name": "PM: Next Couture",
+  "settings": []
+}
+{% endschema %}

@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "main": {
+      "type": "pm-next-couture",
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

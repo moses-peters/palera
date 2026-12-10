@@ -53,16 +53,32 @@
                     {%- if block.settings.menu == 'client-service' -%}
                       <li><a href="{{ pages['press'].url | default: '/pages/press' }}">Press</a></li>
                       {%- comment -%}
-                        Next Couture (partner, Dec 10 2026): links to the Palera brand
-                        page on their site, Italian page on the Italian storefront.
-                        Opens in a new tab. Name stays untranslated.
+                        Next Couture (partner, Dec 10 2026): links to our own page that
+                        uses the "next-couture" template (sections/pm-next-couture.liquid),
+                        whatever its handle is. Fallback: a page with handle
+                        "next-couture" opened with ?view=next-couture; until such a page
+                        exists, their Palera page on nextcouture.it. Name stays untranslated.
                       {%- endcomment -%}
-                      {%- if request.locale.iso_code == 'it' -%}
-                        {%- assign pm_nc_url = 'https://nextcouture.it/pages/palera' -%}
-                      {%- else -%}
-                        {%- assign pm_nc_url = 'https://nextcouture.it/en/pages/palera' -%}
+                      {%- assign pm_nc_url = nil -%}
+                      {%- assign pm_nc_ext = false -%}
+                      {%- for p in pages -%}
+                        {%- if p[1].template_suffix == 'next-couture' -%}
+                          {%- assign pm_nc_url = p[1].url -%}
+                          {%- break -%}
+                        {%- endif -%}
+                      {%- endfor -%}
+                      {%- if pm_nc_url == nil and pages['next-couture'].id -%}
+                        {%- assign pm_nc_url = pages['next-couture'].url | append: '?view=next-couture' -%}
                       {%- endif -%}
-                      <li><a href="{{ pm_nc_url }}" target="_blank" rel="noopener">Next Couture</a></li>
+                      {%- if pm_nc_url == nil -%}
+                        {%- assign pm_nc_ext = true -%}
+                        {%- if request.locale.iso_code == 'it' -%}
+                          {%- assign pm_nc_url = 'https://nextcouture.it/pages/palera' -%}
+                        {%- else -%}
+                          {%- assign pm_nc_url = 'https://nextcouture.it/en/pages/palera' -%}
+                        {%- endif -%}
+                      {%- endif -%}
+                      <li><a href="{{ pm_nc_url }}"{% if pm_nc_ext %} target="_blank" rel="noopener"{% endif %}>Next Couture</a></li>
                     {%- endif -%}
                     {%- comment -%}
                       "Talk to a stylist" sits at the end of the Get in touch
