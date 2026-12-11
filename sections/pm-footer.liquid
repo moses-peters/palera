@@ -53,7 +53,7 @@
                     {%- if block.settings.menu == 'client-service' -%}
                       <li><a href="{{ pages['press'].url | default: '/pages/press' }}">Press</a></li>
                       {%- comment -%}
-                        Partner page (Next Couture, template "next-couture"), label "Our Partner".
+                        Partner page (Next Couture, template "next-couture"), label "Partners" (IT "Partner").
                         Looked up by handle ("our-partner" since Moses renamed it Dec 10,
                         old "next-couture" as fallback): looping over `pages` does not
                         work in Liquid. ?view= only if the page isn't on the template.
@@ -61,7 +61,8 @@
                       {%- endcomment -%}
                       {%- assign pm_nc_url = nil -%}
                       {%- assign pm_nc_ext = false -%}
-                      {%- assign pm_nc_page = pages['our-partner'] -%}
+                      {%- assign pm_nc_page = pages['partners'] -%}
+                      {%- if pm_nc_page.url == blank -%}{%- assign pm_nc_page = pages['our-partner'] -%}{%- endif -%}
                       {%- if pm_nc_page.url == blank -%}{%- assign pm_nc_page = pages['next-couture'] -%}{%- endif -%}
                       {%- if pm_nc_page.url != blank -%}
                         {%- assign pm_nc_url = pm_nc_page.url -%}
