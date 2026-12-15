@@ -6,8 +6,9 @@
    comes back):
      - different product pages opened  -> 3rd one shows the "models" version
      - color switches on a product page -> 3rd one shows the "colors" version
-   Shows at most once per visit; once shown it never comes back in that
-   visit, whether it was closed or submitted. Someone who submitted a request
+   Once it has appeared in a visit it comes back on every product page load
+   (refresh, next bag) until a request is sent (Moses, Dec 15 2026); closing
+   it only hides it on that page. Someone who submitted a request
    never sees it again on that browser. Hardware/chain (gold/silver) switches
    do not count as color switches. Only listens to theme.js's
    "variant:change" event, it never touches the variant picker itself.
@@ -500,8 +501,9 @@
     if (scheduled) return;
     if (!forced) {
       load();
-      if (visit.done || hasSubmitted()) return;
+      if (hasSubmitted()) return;
       visit.done = 1;
+      visit.reason = reason;
       save();
     }
     scheduled = true;
@@ -509,50 +511,19 @@
       el.hidden = el.getAttribute('data-pm-consult-reason') !== reason;
     });
     root.setAttribute('data-reason', reason);
-    try { visit.reason = reason; save(); } catch (e) {}
     var slotForm = root.querySelector('form');
     if (slotForm && slotForm.querySelector('[data-pm-slot="date"]')) refreshSlots(slotForm);
-    window.setTimeout(reveal, reason === 'colors' ? 900 : 2500);
-  }
-  var revealed = false;
-  function reveal() {
-    revealed = true;
-    if (tab) tab.hidden = true;
-    root.hidden = false;
-    if (backdrop) backdrop.hidden = false;
-    placeOverColors();
-    requestAnimationFrame(function () {
+    window.setTimeout(function () {
+      root.hidden = false;
+      if (backdrop) backdrop.hidden = false;
+      placeOverColors();
       requestAnimationFrame(function () {
-        root.classList.add('is-visible');
-        if (backdrop) backdrop.classList.add('is-visible');
+        requestAnimationFrame(function () {
+          root.classList.add('is-visible');
+          if (backdrop) backdrop.classList.add('is-visible');
+        });
       });
-    });
-  }
-
-  /* "Talk to a stylist" button (Moses, Dec 15 2026): once the pop-up has
-     appeared in this visit, a small button stays at the bottom left of
-     product pages (also after a refresh or on the next bag) so the shopper
-     can open the form again. Gone once they have sent a request. */
-  var tab = document.querySelector('[data-pm-consult-tab]');
-  function updateTab() {
-    if (!tab) return;
-    load();
-    var waiting = scheduled && !revealed; /* pop-up about to appear on this page */
-    tab.hidden = !(root.getAttribute('data-product-id') && visit.done && !hasSubmitted() && root.hidden && !waiting);
-  }
-  if (tab) {
-    tab.addEventListener('click', function () {
-      load();
-      var reason = visit.reason === 'colors' ? 'colors' : 'models';
-      root.querySelectorAll('[data-pm-consult-reason]').forEach(function (el) {
-        el.hidden = el.getAttribute('data-pm-consult-reason') !== reason;
-      });
-      root.setAttribute('data-reason', reason);
-      step('form');
-      reveal();
-      var first = root.querySelector('input[name="first_name"]');
-      if (first && desktop.matches) first.focus();
-    });
+    }, reason === 'colors' ? 900 : 2500);
   }
 
   /* Desktop product pages: sit right over the color picker (the main Color
@@ -591,7 +562,6 @@
     window.setTimeout(function () {
       root.hidden = true;
       if (backdrop) backdrop.hidden = true;
-      updateTab();
     }, 400);
   }
 
@@ -653,12 +623,16 @@
     save();
   }
 
+  /* Moses, Dec 15 2026: once it has appeared in this visit, it comes back
+     on every product page load (refresh, next bag) until they send a
+     request; closing it only hides it on that page. */
   if (forced) {
     show(forced);
+  } else if (productId && visit.done) {
+    show(visit.reason === 'colors' ? 'colors' : 'models');
   } else if (productId && visit.products.length >= THRESHOLD) {
     show('models');
   }
-  updateTab();
 
   /* ---------- color switches. A Gold/Silver-only option is the hardware ---------- */
   var lastColor = {};

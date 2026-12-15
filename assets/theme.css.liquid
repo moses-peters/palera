@@ -13741,34 +13741,6 @@ body .transcy-switcher-container.transcy-switcher-position__floating.transcy-swi
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
 }
-/* "Talk to a stylist" button: reopens the pop-up after it has appeared once
-   in the visit (product pages, bottom left; the chat button is on the right) */
-.pm-consult-tab {
-  position: fixed;
-  left: 16px;
-  bottom: 16px;
-  z-index: 999;
-  height: 40px;
-  padding: 0 18px;
-  border: 1px solid #000;
-  border-radius: 0;
-  background: #000;
-  color: #fff;
-  font-family: inherit;
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  cursor: pointer;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
-  transition: background 0.2s ease, color 0.2s ease;
-}
-.pm-consult-tab[hidden] { display: none; }
-@media (hover: hover) {
-  .pm-consult-tab:hover { background: #fff; color: #000; }
-}
-@media (max-width: 768px) {
-  .pm-consult-tab { left: 12px; bottom: 20px; height: 38px; padding: 0 14px; font-size: 10px; }
-}
 @media (hover: hover) {
   .pm-consult__btn:hover { background: #fff; color: #000; }
 }

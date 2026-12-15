@@ -14,8 +14,8 @@
   ticks only. Phone and preferred date + time are asked on the "Talk to a
   stylist" page (sections/pm-stylist.liquid), not here.
 
-  Once the pop-up has appeared in a visit, the "Talk to a stylist" button
-  below stays at the bottom left of product pages so it can be reopened.
+  Once it has appeared in a visit, it comes back on every product page
+  load (refresh, next bag) until a request is sent (Moses, Dec 15 2026).
 
   Preview without the triggers: add ?pm-consult=models or ?pm-consult=colors to
   any page URL.
@@ -76,4 +76,3 @@
     <p class="pm-consult__text">{{ 'pm.consult.thanks_text' | t }}</p>
   </div>
 </div>
-<button type="button" class="pm-consult-tab" data-pm-consult-tab hidden>{{ 'pm.consult.button' | t }}</button>
