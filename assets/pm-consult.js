@@ -6,9 +6,9 @@
    comes back):
      - different product pages opened  -> 3rd one shows the "models" version
      - color switches on a product page -> 3rd one shows the "colors" version
-   Once it has appeared in a visit it comes back on every product page load
-   (refresh, next bag) until a request is sent (Moses, Dec 15 2026); closing
-   it only hides it on that page. Someone who submitted a request
+   Colors: 3 color changes on the same page load show it, again after every
+   refresh or on the next bag (Moses, Dec 15 2026). The 3rd bag shows it once
+   per visit. Closing it only hides it on that page. Someone who submitted a request
    never sees it again on that browser. Hardware/chain (gold/silver) switches
    do not count as color switches. Only listens to theme.js's
    "variant:change" event, it never touches the variant picker itself.
@@ -623,19 +623,18 @@
     save();
   }
 
-  /* Moses, Dec 15 2026: once it has appeared in this visit, it comes back
-     on every product page load (refresh, next bag) until they send a
-     request; closing it only hides it on that page. */
+  /* The 3rd different bag shows it once per visit. After that (refresh,
+     next bag) it comes back after 3 color changes on that page (Moses,
+     Dec 15 2026), until they send a request. */
   if (forced) {
     show(forced);
-  } else if (productId && visit.done) {
-    show(visit.reason === 'colors' ? 'colors' : 'models');
-  } else if (productId && visit.products.length >= THRESHOLD) {
+  } else if (productId && !visit.done && visit.products.length >= THRESHOLD) {
     show('models');
   }
 
   /* ---------- color switches. A Gold/Silver-only option is the hardware ---------- */
   var lastColor = {};
+  var pageColors = 0;
   document.addEventListener('variant:change', function (e) {
     var d = e.detail || {};
     if (!d.index || d.value == null) return;
@@ -648,6 +647,7 @@
     if (visit.tried.indexOf(label) === -1 && visit.tried.length < HISTORY_MAX) visit.tried.push(label);
     visit.colors += 1;
     save();
-    if (visit.colors >= THRESHOLD) show('colors');
+    pageColors += 1;   /* counted per page load: a refresh starts again at 0 */
+    if (pageColors >= THRESHOLD) show('colors');
   });
 })();
