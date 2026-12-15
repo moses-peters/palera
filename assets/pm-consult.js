@@ -54,8 +54,11 @@
     var firstName = form.elements.first_name ? form.elements.first_name.value.trim() : '';
     var lastName = form.elements.last_name ? form.elements.last_name.value.trim() : '';
     var email = form.elements.email.value.trim();
-    var phone = form.elements.phone.value.trim();
-    var e164 = toE164(phone);
+    /* The pop-up only asks for name + email (Moses, Dec 15 2026); the
+       stylist page also asks for the phone and a date + time. */
+    var hasPhone = !!form.elements.phone;
+    var phone = hasPhone ? form.elements.phone.value.trim() : '';
+    var e164 = hasPhone ? toE164(phone) : null;
     var slotDate = form.elements.slot_date ? form.elements.slot_date.value : '';
     var slotTime = form.elements.slot_time ? form.elements.slot_time.value : '';
     var consent = form.elements.consent.checked;
@@ -63,7 +66,7 @@
     var errors = {
       name: !firstName || !lastName,
       email: !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email),
-      phone: !e164, /* must start with + and the country code */
+      phone: hasPhone && !e164, /* must start with + and the country code */
       slot: !!form.elements.slot_date && (!slotDate || !slotTime),
       consent: !consent
     };
@@ -506,19 +509,50 @@
       el.hidden = el.getAttribute('data-pm-consult-reason') !== reason;
     });
     root.setAttribute('data-reason', reason);
+    try { visit.reason = reason; save(); } catch (e) {}
     var slotForm = root.querySelector('form');
-    if (slotForm) refreshSlots(slotForm);
-    window.setTimeout(function () {
-      root.hidden = false;
-      if (backdrop) backdrop.hidden = false;
-      placeOverColors();
+    if (slotForm && slotForm.querySelector('[data-pm-slot="date"]')) refreshSlots(slotForm);
+    window.setTimeout(reveal, reason === 'colors' ? 900 : 2500);
+  }
+  var revealed = false;
+  function reveal() {
+    revealed = true;
+    if (tab) tab.hidden = true;
+    root.hidden = false;
+    if (backdrop) backdrop.hidden = false;
+    placeOverColors();
+    requestAnimationFrame(function () {
       requestAnimationFrame(function () {
-        requestAnimationFrame(function () {
-          root.classList.add('is-visible');
-          if (backdrop) backdrop.classList.add('is-visible');
-        });
+        root.classList.add('is-visible');
+        if (backdrop) backdrop.classList.add('is-visible');
       });
-    }, reason === 'colors' ? 900 : 2500);
+    });
+  }
+
+  /* "Talk to a stylist" button (Moses, Dec 15 2026): once the pop-up has
+     appeared in this visit, a small button stays at the bottom left of
+     product pages (also after a refresh or on the next bag) so the shopper
+     can open the form again. Gone once they have sent a request. */
+  var tab = document.querySelector('[data-pm-consult-tab]');
+  function updateTab() {
+    if (!tab) return;
+    load();
+    var waiting = scheduled && !revealed; /* pop-up about to appear on this page */
+    tab.hidden = !(root.getAttribute('data-product-id') && visit.done && !hasSubmitted() && root.hidden && !waiting);
+  }
+  if (tab) {
+    tab.addEventListener('click', function () {
+      load();
+      var reason = visit.reason === 'colors' ? 'colors' : 'models';
+      root.querySelectorAll('[data-pm-consult-reason]').forEach(function (el) {
+        el.hidden = el.getAttribute('data-pm-consult-reason') !== reason;
+      });
+      root.setAttribute('data-reason', reason);
+      step('form');
+      reveal();
+      var first = root.querySelector('input[name="first_name"]');
+      if (first && desktop.matches) first.focus();
+    });
   }
 
   /* Desktop product pages: sit right over the color picker (the main Color
@@ -557,6 +591,7 @@
     window.setTimeout(function () {
       root.hidden = true;
       if (backdrop) backdrop.hidden = true;
+      updateTab();
     }, 400);
   }
 
@@ -570,8 +605,8 @@
     if (e.target.closest('[data-pm-consult-close]')) { hide(); return; }
     if (e.target.closest('[data-pm-consult-open-form]')) {
       step('form');
-      var email = root.querySelector('input[name="email"]');
-      if (email && desktop.matches) email.focus();
+      var first = root.querySelector('input[name="first_name"]');
+      if (first && desktop.matches) first.focus();
     }
   });
   document.addEventListener('keydown', function (e) {
@@ -623,6 +658,7 @@
   } else if (productId && visit.products.length >= THRESHOLD) {
     show('models');
   }
+  updateTab();
 
   /* ---------- color switches. A Gold/Silver-only option is the hardware ---------- */
   var lastColor = {};
