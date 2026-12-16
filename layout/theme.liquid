@@ -367,7 +367,7 @@
                  same reconciliation explicitly after every qty change --
                  cheap and a no-op when there is nothing to clean up -- then
                  refresh either way so the qty change itself is reflected. */
-              kgReconcileOrphanGiftBoxes().catch(function() {}).then(function() {
+              kgReconcileOrphanGiftBoxes(key).catch(function() {}).then(function() {
                 kgTriggerCartRefresh();
               });
               document.dispatchEvent(new CustomEvent('cart:updated', { detail: { cart: parsedCart } }));
@@ -466,12 +466,22 @@
           if (isNaN(cents) || !(rate > 0)) { return el.value; }
           return (cents / 100 / rate) >= KG_GIFT_FREE_FROM_EUR ? KG_GIFT_FREE : KG_GIFT_PAID;
         }
-        function kgAddGiftProduct(variantId, sourceKey) {
+        /* One gift box per piece (Dec 16 2026): ticking the box adds as many
+           boxes as that bag line's quantity (2 bags -> 2 boxes). */
+        function kgAddGiftProduct(variantId, sourceKey, qty) {
           return fetch('/cart/add.js', {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({ id: variantId, quantity: 1, properties: { _gift_for: sourceKey } })
+            body: JSON.stringify({ id: variantId, quantity: Math.max(1, qty || 1), properties: { _gift_for: sourceKey } })
+          });
+        }
+        function kgSetGiftLineQty(lineKey, qty) {
+          return fetch('/cart/change.js', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ id: lineKey, quantity: qty })
           });
         }
         function kgRemoveGiftLine(lineKey) {
@@ -492,7 +502,8 @@
           kgFetchCart().then(function(cart) {
             var existing = kgFindGiftLineForKey(cart, sourceKey);
             if (checked) {
-              return existing ? null : kgAddGiftProduct(variantId, sourceKey);
+              var source = cart.items.filter(function(item) { return item.key === sourceKey; })[0];
+              return existing ? null : kgAddGiftProduct(variantId, sourceKey, source ? source.quantity : 1);
             }
             return existing ? kgRemoveGiftLine(existing.key) : null;
           }).then(function() {
@@ -504,20 +515,35 @@
           });
         }
         document.addEventListener('change', kgHandleCheckboxChange);
-        function kgReconcileOrphanGiftBoxes() {
+        /* Also keeps box counts in step with bag counts: never more boxes than
+           bags on a line, and when a bag line's own quantity was just changed
+           (changedKey), its box line is set to that same quantity. The customer
+           can still lower the box count with the box line's minus button. */
+        function kgReconcileOrphanGiftBoxes(changedKey) {
           var removedAny = false;
+          var tries = 0;
           function step() {
             return kgFetchCart().then(function(cart) {
-              var presentKeys = {};
+              var sourceQty = {};
               cart.items.forEach(function(item) {
-                if (!kgIsGiftLine(item)) { presentKeys[item.key] = true; }
+                if (!kgIsGiftLine(item)) { sourceQty[item.key] = item.quantity; }
               });
               var orphan = cart.items.filter(function(item) {
-                return kgIsGiftLine(item) && item.properties && item.properties._gift_for && !presentKeys[item.properties._gift_for];
+                return kgIsGiftLine(item) && item.properties && item.properties._gift_for && !sourceQty[item.properties._gift_for];
               })[0];
               if (orphan) {
                 removedAny = true;
                 return kgRemoveGiftLine(orphan.key).then(step);
+              }
+              var wrongQty = cart.items.filter(function(item) {
+                if (!kgIsGiftLine(item) || !item.properties || !item.properties._gift_for) { return false; }
+                var want = sourceQty[item.properties._gift_for];
+                return item.quantity > want || (changedKey && item.properties._gift_for === changedKey && item.quantity !== want);
+              })[0];
+              if (wrongQty && tries < 10) {
+                tries++;
+                removedAny = true;
+                return kgSetGiftLineQty(wrongQty.key, sourceQty[wrongQty.properties._gift_for]).then(step);
               }
               return cart;
             });
