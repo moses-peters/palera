@@ -452,6 +452,20 @@
             el.checked = !!giftForKeys[el.getAttribute('prod-id')];
           });
         }
+        /* Free box for items of €450 or more (after discounts), €15 box below.
+           data-final-price is in the shopper's currency (cents), so convert it
+           back to euros with Shopify's own rate (1.0 for EUR) before comparing.
+           Without this, a HK$1,094 (~€125) wallet counted as "over 450" and got
+           the free box (order seen Dec 16 2026). */
+        var KG_GIFT_FREE = '48379481096539';
+        var KG_GIFT_PAID = '48379488403803';
+        var KG_GIFT_FREE_FROM_EUR = 450;
+        function kgPickGiftVariant(el) {
+          var cents = parseFloat(el.getAttribute('data-final-price'));
+          var rate = parseFloat(window.Shopify && Shopify.currency && Shopify.currency.rate);
+          if (isNaN(cents) || !(rate > 0)) { return el.value; }
+          return (cents / 100 / rate) >= KG_GIFT_FREE_FROM_EUR ? KG_GIFT_FREE : KG_GIFT_PAID;
+        }
         function kgAddGiftProduct(variantId, sourceKey) {
           return fetch('/cart/add.js', {
             method: 'POST',
@@ -472,7 +486,7 @@
           var el = evt.target;
           if (!el.classList || !el.classList.contains('kg_add_gift')) { return; }
           var sourceKey = el.getAttribute('prod-id');
-          var variantId = el.value;
+          var variantId = kgPickGiftVariant(el);
           var checked = el.checked;
           el.disabled = true;
           kgFetchCart().then(function(cart) {

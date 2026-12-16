@@ -39,11 +39,18 @@
 
 
        {% if  product.product.tags contains 'gift-box-eligible' %}
+          {%- comment -%}
+            Gift box rule: free for items of €450 or more (price after discounts), €15 below.
+            product.final_price is in the shopper's currency, so this Liquid check is only
+            right for EUR carts. For other currencies the label shows the general text and
+            the JS in layout/theme.liquid (kgPickGiftVariant) converts data-final-price back
+            to euros with Shopify.currency.rate before choosing the free or €15 box.
+          {%- endcomment -%}
           {% assign productFinalPrice = product.final_price | divided_by: 100 %}
-            {% if productFinalPrice >= 450 %}
-              <label class="pm-cart-gift"><input type="checkbox" class="kg_add_gift" prod-id="{{ product.key }}" value="48379481096539" /> <span>This is a gift. Include a gift box & card. Free for items above €450.</span></label>
+            {% if cart.currency.iso_code == 'EUR' and productFinalPrice >= 450 %}
+              <label class="pm-cart-gift"><input type="checkbox" class="kg_add_gift" prod-id="{{ product.key }}" data-final-price="{{ product.final_price }}" value="48379481096539" /> <span>This is a gift. Include a gift box & card. Free for items above €450.</span></label>
             {% else %}
-               <label class="pm-cart-gift"><input type="checkbox" class="kg_add_gift" prod-id="{{ product.key }}" value="48379488403803" /> <span>This is a gift. Include a gift box & card - 15 € or free for items above €450.</span></label>
+               <label class="pm-cart-gift"><input type="checkbox" class="kg_add_gift" prod-id="{{ product.key }}" data-final-price="{{ product.final_price }}" value="48379488403803" /> <span>This is a gift. Include a gift box & card - 15 € or free for items above €450.</span></label>
           {% endif %}
       {% endif %}
 
