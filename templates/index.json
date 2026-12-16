@@ -12,7 +12,7 @@
     "pm-hero": {
       "type": "pm-hero",
       "settings": {
-        "image": "shopify://shop_images/Ban1_1.jpg",
+        "image": "shopify://shop_images/3U7A0648_1_22222.jpg",
         "image_mobile": "shopify://shop_images/Ban2_1.jpg",
         "link_url": "https://paleramilano.com/products/santorini?variant=54057608970587",
         "focal_x": 50,
@@ -162,7 +162,7 @@
       "type": "pm-editorial-duo",
       "settings": {
         "image_a": "shopify://shop_images/3U7A2949-2_7f80040e-bb9e-4b0d-b455-05b23287cecb.jpg",
-        "image_b": "shopify://shop_images/3U7A2976_152bea44-544c-4b12-bc6b-badcd59b4517.jpg",
+        "image_b": "shopify://shop_images/3U7A0742_1.jpg",
         "tag": "",
         "copy": "Bold enough to stand alone. \n\nEffortless enough to wear every day.",
         "hover_label": "Clutch Edge - Short",
