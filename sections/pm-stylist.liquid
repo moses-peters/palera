@@ -16,11 +16,13 @@
   <h1 class="pm-policy-title">{{ pm_stylist_title }}</h1>
 
   <div class="pm-policy-body rte">
-    {%- if section.settings.text != blank -%}
-      {{ section.settings.text }}
-    {%- else -%}
-      <p>{{ 'pm.consult.page_intro' | t }}</p>
-    {%- endif -%}
+    <div class="pm-stylist-intro" data-pm-stylist-intro>
+      {%- if section.settings.text != blank -%}
+        {{ section.settings.text }}
+      {%- else -%}
+        <p>{{ 'pm.consult.page_intro' | t }}</p>
+      {%- endif -%}
+    </div>
 
     <form class="pm-stylist-form" data-pm-stylist-form novalidate>
       <div class="form-vertical">

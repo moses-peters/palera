@@ -480,6 +480,9 @@
       return { source: 'Talk to a stylist page', reason: 'Page' };
     }, function () {
       pageForm.hidden = true;
+      /* after sending, only the thank-you line stays (Moses, Dec 16 2026) */
+      var intro = pageScope.querySelector('[data-pm-stylist-intro]');
+      if (intro) intro.hidden = true;
       var thanks = pageScope.querySelector('[data-pm-stylist-thanks]');
       if (thanks) thanks.hidden = false;
     });
