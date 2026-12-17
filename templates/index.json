@@ -195,8 +195,8 @@
         "photo-6": {
           "type": "photo",
           "settings": {
-            "product": "phone-holder",
-            "variant_color": "Sparkle Blue Multi",
+            "product": "siracusa",
+            "variant_color": "Black",
             "image": "shopify://shop_images/Phone-Holder-Sparkle-Blue-Gold_1.jpg",
             "fallback_label": "",
             "fallback_asset": "pm-drive-grid-6.jpg",
