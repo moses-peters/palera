@@ -124,8 +124,8 @@
         "photo-3": {
           "type": "photo",
           "settings": {
-            "product": "santorini",
-            "variant_color": "Purple",
+            "product": "mini-milano-n2",
+            "variant_color": "Champagne",
             "image": "shopify://shop_images/Santorini-Purple-Gold.jpg",
             "fallback_label": "",
             "fallback_asset": "pm-drive-grid-3.jpg",
