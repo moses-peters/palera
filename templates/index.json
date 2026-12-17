@@ -12,8 +12,8 @@
     "pm-hero": {
       "type": "pm-hero",
       "settings": {
-        "image": "shopify://shop_images/3U7A0648_1_22222.jpg",
-        "image_mobile": "shopify://shop_images/Ban2_1.jpg",
+        "image": "shopify://shop_images/WhatsApp_Image_2026-11-16_at_15.22.33222.jpg",
+        "image_mobile": "shopify://shop_images/WhatsApp_Image_2026-11-16_at_15.22.33.jpg",
         "link_url": "https://paleramilano.com/products/santorini?variant=54057608970587",
         "focal_x": 50,
         "focal_y": 80,
@@ -148,8 +148,7 @@
     "pm-full-bleed-media": {
       "type": "pm-full-bleed-media",
       "settings": {
-        "image": "shopify://shop_images/WhatsApp_Image_2026-11-16_at_15.22.33_1_222.jpg",
-        "image_mobile": "shopify://shop_images/WhatsApp_Image_2026-11-16_at_15.22.33_1.jpg",
+        "image": "shopify://shop_images/3U7A35342.jpg",
         "heading": "",
         "caption": "",
         "hover_label": "Amalfi",
