@@ -112,8 +112,8 @@
         "photo-2": {
           "type": "photo",
           "settings": {
-            "product": "amalfi",
-            "variant_color": "Camelot",
+            "product": "wallet-chain",
+            "variant_color": "Red",
             "image": "shopify://shop_images/Amalfi-Camelot-Gold_1.jpg",
             "image_mobile": "shopify://shop_images/Mirco-Long-Black-Multicolor_1.jpg",
             "fallback_label": "",
