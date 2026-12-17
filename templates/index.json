@@ -149,6 +149,7 @@
       "type": "pm-full-bleed-media",
       "settings": {
         "image": "shopify://shop_images/3U7A35342.jpg",
+        "image_mobile": "shopify://shop_images/3U7A3534_f9b370b3-feeb-4b48-8484-afe9e1b3e810.jpg",
         "heading": "",
         "caption": "",
         "hover_label": "Amalfi",
