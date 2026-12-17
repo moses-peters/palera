@@ -92,7 +92,7 @@
           "type": "photo",
           "settings": {
             "product": "crystal-pouch",
-            "variant_color": "Rare Pink",
+            "variant_color": "Champagne",
             "fallback_label": "",
             "fallback_asset": "pm-drive-grid-1.jpg",
             "link": ""
@@ -125,7 +125,7 @@
           "type": "photo",
           "settings": {
             "product": "mini-milano-n2",
-            "variant_color": "Champagne",
+            "variant_color": "Rare Pink",
             "image": "shopify://shop_images/Santorini-Purple-Gold.jpg",
             "fallback_label": "",
             "fallback_asset": "pm-drive-grid-3.jpg",
