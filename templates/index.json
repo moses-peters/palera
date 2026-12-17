@@ -173,8 +173,8 @@
         "photo-4": {
           "type": "photo",
           "settings": {
-            "product": "micro-long",
-            "variant_color": "Black",
+            "product": "diamond-maxi-roma",
+            "variant_color": "Sparkle Blue",
             "image": "shopify://shop_images/Mirco-Long-Black-Multicolor_1.jpg",
             "fallback_label": "",
             "fallback_asset": "pm-drive-grid-4.jpg",
